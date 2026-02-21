@@ -44,7 +44,13 @@ class CustomButton extends StatelessWidget {
             ),
           ),
           onPressed: onPressed,
-          child: CustomText(label, style: TextStyle(color: AppColors.white)),
+          child: CustomText(
+            label,
+            style: TextStyle(
+              color: AppColors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ),
     );

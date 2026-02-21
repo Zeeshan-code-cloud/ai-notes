@@ -5,12 +5,12 @@ import '../utils/export.dart';
 import 'custom_text.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final Widget? leading;
+  final Widget? trailing;
   final String title;
 
   const CustomAppBar({
     super.key,
-    this.leading,
+    this.trailing,
     required this.title,
   });
 
@@ -55,7 +55,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-            const SizedBox(
+            trailing ?? const SizedBox(
               width: 24,
               height: 24,
             ),

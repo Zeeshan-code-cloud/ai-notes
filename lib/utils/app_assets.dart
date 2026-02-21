@@ -18,13 +18,18 @@ class AppAssets {
   static const String homeQuickText = 'assets/home/text.svg';
 
   static const String clearText = 'assets/icons/clear_text.svg';
+  static const String menuTranslate = 'assets/icons/translate.svg';
+  static const String menuEditSummary = 'assets/icons/edit_summary.svg';
+  static const String menuListenSummary = 'assets/icons/listen_summary.svg';
+  static const String menuExportPdf = 'assets/icons/export_pdf.svg';
+  static const String menuDelete = 'assets/icons/delete.svg';
 
   static const String settingsHelpCenter = 'assets/settings/help_center.svg';
-  static const String settingsPrivacyPolicy = 'assets/settings/privacy_policy.svg';
+  static const String settingsPrivacyPolicy =
+      'assets/settings/privacy_policy.svg';
   static const String settingsTerms = 'assets/settings/terms.svg';
   static const String settingsRateUs = 'assets/settings/rate_us.svg';
   static const String settingsShare = 'assets/settings/share.svg';
   static const String settingsMoreApps = 'assets/settings/more_apps.svg';
   static const String settingsProIcon = 'assets/settings/pro_icon.png';
-
 }

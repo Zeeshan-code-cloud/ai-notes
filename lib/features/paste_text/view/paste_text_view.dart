@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/paste_text_controller.dart';
+import 'paste_text_result_view.dart';
 
 class PasteTextView extends GetView<PasteTextController> {
   const PasteTextView({super.key});
@@ -57,7 +58,15 @@ class PasteTextView extends GetView<PasteTextController> {
                   () => CustomButton(
                     label: 'Summarize',
                     borderRadius: 15,
-                    onPressed: controller.canSummarize ? () {} : null,
+                    onPressed: controller.canSummarize
+                        ? () {
+                            Get.to(
+                              () => PasteTextResultView(
+                                originalText: controller.text.value,
+                              ),
+                            );
+                          }
+                        : null,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -164,4 +173,3 @@ class _TextInputCard extends StatelessWidget {
     );
   }
 }
-
