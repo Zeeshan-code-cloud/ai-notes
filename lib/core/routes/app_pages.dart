@@ -1,0 +1,26 @@
+import 'package:get/get.dart';
+import 'package:ai_meeting_notes/features/bottom_nav/export.dart';
+import 'package:ai_meeting_notes/features/onboarding/export.dart';
+import 'package:ai_meeting_notes/features/splash/export.dart';
+
+import 'app_routes.dart';
+
+class AppPages {
+  static final List<GetPage<dynamic>> pages = <GetPage<dynamic>>[
+    GetPage<SplashController>(
+      name: AppRoutes.splash,
+      page: () => const SplashView(),
+      binding: SplashBinding(),
+    ),
+    GetPage<OnboardingController>(
+      name: AppRoutes.onboarding,
+      page: () => const OnboardingView(),
+      binding: OnboardingBinding(),
+    ),
+    GetPage<BottomNavController>(
+      name: AppRoutes.bottomNav,
+      page: () => const BottomNavView(),
+      binding: BottomNavBinding(),
+    ),
+  ];
+}
