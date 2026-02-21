@@ -67,8 +67,50 @@ class AudioNoteView extends GetView<AudioNoteController> {
   }
 }
 
-class _IdleView extends StatelessWidget {
+class _IdleView extends StatefulWidget {
   const _IdleView();
+
+  @override
+  State<_IdleView> createState() => _IdleViewState();
+}
+
+class _IdleViewState extends State<_IdleView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _rotationController;
+  late final AudioNoteController _controller;
+  Worker? _stateWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    _rotationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 8),
+      lowerBound: 0.0,
+      upperBound: 1.0,
+    );
+    _controller = Get.find<AudioNoteController>();
+    _stateWorker = ever<AudioNoteState>(_controller.state, _updateRotation);
+    _updateRotation(_controller.state.value);
+  }
+
+  void _updateRotation(AudioNoteState state) {
+    if (state == AudioNoteState.recording) {
+      if (!_rotationController.isAnimating) {
+        _rotationController.repeat();
+      }
+    } else {
+      _rotationController.stop();
+      _rotationController.value = 0.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _stateWorker?.dispose();
+    _rotationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +118,10 @@ class _IdleView extends StatelessWidget {
       children: [
         SizedBox(
           height: 200,
-          child: Image.asset(AppAssets.audioRecord, fit: BoxFit.contain),
+          child: RotationTransition(
+            turns: _rotationController,
+            child: Image.asset(AppAssets.audioRecord, fit: BoxFit.contain),
+          ),
         ),
         const SizedBox(height: 32),
         const _WaveformBar(),
