@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'core/di/export.dart';
 import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
+import 'domain/export.dart';
 import 'utils/export.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  ///Initializing UseCase and Repo Dependencies <- Start ->
+  final RepoDependencies repoDependencies = RepoDependencies();
+  await repoDependencies.init().whenComplete(() {});
+  await repoDependencies.initializeRepoDependencies();
+  await initializeModelUseCasesDependencies();
+
+  ///Initializing UseCase and Repo Dependencies <- End ->
+  ///
   runApp(const MyApp());
 }
 
