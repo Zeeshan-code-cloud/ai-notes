@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:ai_meeting_notes/utils/export.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class CustomText extends StatelessWidget {
   final String text;
@@ -16,17 +15,16 @@ class CustomText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const TextStyle baseStyle = TextStyle(
+      fontFamily: 'Lufga',
+      fontSize: 16,
+      color: AppColors.textPrimary,
+    );
+
     return Text(
       text,
       textAlign: textAlign,
-      style: style ??
-          GoogleFonts.inter(
-            textStyle: const TextStyle(
-              fontSize: 16,
-              color: AppColors.textPrimary,
-              fontFamily: 'Lufga',
-            ),
-          ),
+      style: style != null ? baseStyle.merge(style) : baseStyle,
     );
   }
 }
