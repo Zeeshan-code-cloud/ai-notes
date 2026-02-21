@@ -1,35 +1,33 @@
-import 'package:flutter/material.dart';
 import 'package:ai_meeting_notes/utils/export.dart';
+import 'package:ai_meeting_notes/widgets/custom_text.dart';
+import 'package:flutter/material.dart';
 
 class CustomButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool isPrimary;
+  final double borderRadius;
 
   const CustomButton({
     super.key,
     required this.label,
     this.onPressed,
     this.isPrimary = true,
+    this.borderRadius = 999,
   });
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius borderRadius = BorderRadius.circular(999);
-
     return SizedBox(
       width: double.infinity,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: borderRadius,
+          borderRadius: BorderRadius.circular(borderRadius),
           gradient: isPrimary
               ? const LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
-                  colors: <Color>[
-                    Color(0xFF6366F1),
-                    Color(0xFFEC4899),
-                  ],
+                  colors: <Color>[Color(0xFF6366F1), Color(0xFFEC4899)],
                 )
               : null,
           color: isPrimary ? null : AppColors.background,
@@ -42,17 +40,11 @@ class CustomButton extends StatelessWidget {
             foregroundColor: isPrimary ? Colors.white : AppColors.textPrimary,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
-              borderRadius: borderRadius,
+              borderRadius: BorderRadius.circular(borderRadius),
             ),
           ),
           onPressed: onPressed,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          child: CustomText(label, style: TextStyle(color: AppColors.white)),
         ),
       ),
     );

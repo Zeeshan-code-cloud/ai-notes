@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:ai_meeting_notes/features/bottom_nav/export.dart';
 import 'package:ai_meeting_notes/features/onboarding/export.dart';
+import 'package:ai_meeting_notes/features/upload_file/export.dart';
 import 'package:ai_meeting_notes/features/splash/export.dart';
 
 import 'app_routes.dart';
@@ -21,6 +22,11 @@ class AppPages {
       name: AppRoutes.bottomNav,
       page: () => const BottomNavView(),
       binding: BottomNavBindings(),
+    ),
+    GetPage<UploadFileController>(
+      name: AppRoutes.uploadFile,
+      page: () => const UploadFileView(),
+      binding: UploadFileBinding(),
     ),
   ];
 }

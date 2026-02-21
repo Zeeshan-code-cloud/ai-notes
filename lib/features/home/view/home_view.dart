@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
+import '../../../core/routes/app_routes.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/home_controller.dart';
@@ -207,10 +208,7 @@ class _QuickAccessRow extends StatelessWidget {
   final _QuickAccessItemData first;
   final _QuickAccessItemData second;
 
-  const _QuickAccessRow({
-    required this.first,
-    required this.second,
-  });
+  const _QuickAccessRow({required this.first, required this.second});
 
   @override
   Widget build(BuildContext context) {
@@ -245,52 +243,58 @@ class _QuickAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: data.backgroundColor.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: data.backgroundColor)
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: data.backgroundColor,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                data.iconPath,
-                width: 20,
-                height: 20,
+    final bool isUploadCard = data.title == 'Upload Files';
+
+    void onTap() {
+      if (isUploadCard) {
+        Get.toNamed(AppRoutes.uploadFile);
+      }
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: data.backgroundColor.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: data.backgroundColor),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: data.backgroundColor,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: SvgPicture.asset(data.iconPath, width: 20, height: 20),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          CustomText(
-            data.title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: Colors.black,
+            const SizedBox(height: 12),
+            CustomText(
+              data.title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          CustomText(
-            data.subtitle,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-              color: Color(0xFF4B5563),
+            const SizedBox(height: 4),
+            CustomText(
+              data.subtitle,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF4B5563),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
-
