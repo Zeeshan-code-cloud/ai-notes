@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="ai_meeting_notes"
+        android:label="Ai Meeting Notes"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

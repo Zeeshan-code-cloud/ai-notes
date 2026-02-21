@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:ai_meeting_notes/utils/export.dart';
 import 'package:ai_meeting_notes/widgets/export.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../controller/onboarding_controller.dart';
+import '../models/onboarding_model.dart';
 
 class OnboardingView extends GetView<OnboardingController> {
   const OnboardingView({super.key});
@@ -22,41 +23,68 @@ class OnboardingView extends GetView<OnboardingController> {
           ),
         ),
         child: SafeArea(
-          child: Padding(
-            padding: AppUtils.screenPadding(context),
-            child: Column(
-              children: [
-                _buildTopBar(),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: PageView(
-                    controller: controller.pageController,
-                    onPageChanged: controller.onPageChanged,
-                    children: const [
-                      _OnboardingPage(
-                        imagePath: AppAssets.onboarding1,
-                        title: 'Smart & Organized Notes',
-                        description:
-                            'All your meetings saved, searchable,\nand neatly organized.',
-                        primaryButtonLabel: 'Next',
+          child: Column(
+            children: [
+              _buildTopBar(),
+              const SizedBox(height: 16),
+              Expanded(
+                flex: 1,
+                child: PageView(
+                  controller: controller.pageController,
+                  onPageChanged: controller.onPageChanged,
+                  children: const [
+                    _OnboardingPage(imagePath: AppAssets.onboarding1),
+                    _OnboardingPage(imagePath: AppAssets.onboarding2),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Expanded(
+                flex: 1,
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(32),
+                      topRight: Radius.circular(32),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      SizedBox(height: 16),
+                      _GradientTitleText(
+                        text:
+                            onBoardingList[controller.currentPage.value].title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'Lufga',
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      _OnboardingPage(
-                        imagePath: AppAssets.onboarding2,
-                        title: 'Capture Every Meeting',
-                        description:
-                            'Record meetings and never miss\nimportant discussions again.',
-                        primaryButtonLabel: 'Get Started',
+                      const SizedBox(height: 12),
+                      CustomText(
+                        onBoardingList[controller.currentPage.value]
+                            .description,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
+                      _buildPageIndicator(),
+                      const SizedBox(height: 24),
+                      _buildActionButton(),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                _buildPageIndicator(),
-                const SizedBox(height: 24),
-                _buildActionButton(),
-                const SizedBox(height: 16),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -85,8 +113,8 @@ class OnboardingView extends GetView<OnboardingController> {
       final int index = controller.currentPage.value;
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: List<Widget>.generate(3, (int i) {
-          final bool isActive = i == index + 1;
+        children: List<Widget>.generate(2, (int i) {
+          final bool isActive = i == index;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -95,8 +123,8 @@ class OnboardingView extends GetView<OnboardingController> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isActive
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.5),
+                  ? AppColors.primary
+                  : AppColors.primary.withValues(alpha: 0.5),
             ),
           );
         }),
@@ -117,59 +145,41 @@ class OnboardingView extends GetView<OnboardingController> {
 
 class _OnboardingPage extends StatelessWidget {
   final String imagePath;
-  final String title;
-  final String description;
-  final String primaryButtonLabel;
 
-  const _OnboardingPage({
-    required this.imagePath,
-    required this.title,
-    required this.description,
-    required this.primaryButtonLabel,
+  const _OnboardingPage({required this.imagePath});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Center(child: Image.asset(imagePath)),
+    );
+  }
+}
+
+class _GradientTitleText extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  final TextAlign textAlign;
+
+  const _GradientTitleText({
+    required this.text,
+    required this.style,
+    this.textAlign = TextAlign.start,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(flex: 3, child: Center(child: Image.asset(imagePath))),
-        const SizedBox(height: 16),
-        Expanded(
-          flex: 2,
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(32),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                CustomText(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                CustomText(
-                  description,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFF6B7280),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+    return ShaderMask(
+      shaderCallback: (Rect bounds) {
+        return const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: <Color>[Color(0xFF6366F1), Color(0xFFEC4899)],
+        ).createShader(Offset.zero & bounds.size);
+      },
+      blendMode: BlendMode.srcIn,
+      child: Text(text, textAlign: textAlign, style: style),
     );
   }
 }
