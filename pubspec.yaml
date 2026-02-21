@@ -40,6 +40,9 @@ dependencies:
   shared_preferences: ^2.5.3
   image_picker: ^1.2.1
   connectivity_plus: ^6.1.3
+  flutter_svg: ^2.2.3
+
+
 
 dev_dependencies:
   flutter_test:
@@ -64,8 +67,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
-    - assets/images/
-    - assets/icons/
+    - assets/bottom_nav/
+    - assets/on_boarding/
+    - assets/settings/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

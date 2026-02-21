@@ -20,7 +20,7 @@ class AppPages {
     GetPage<BottomNavController>(
       name: AppRoutes.bottomNav,
       page: () => const BottomNavView(),
-      binding: BottomNavBinding(),
+      binding: BottomNavBindings(),
     ),
   ];
 }
