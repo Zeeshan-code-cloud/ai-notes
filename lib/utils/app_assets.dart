@@ -32,4 +32,8 @@ class AppAssets {
   static const String settingsShare = 'assets/settings/share.svg';
   static const String settingsMoreApps = 'assets/settings/more_apps.svg';
   static const String settingsProIcon = 'assets/settings/pro_icon.png';
+
+  static const String audioRecord = 'assets/audio_note/record.png';
+  static const String audioRepeat = 'assets/audio_note/repeat.svg';
+  static const String audioDelete = 'assets/audio_note/delete.svg';
 }

@@ -5,4 +5,5 @@ class AppRoutes {
   static const String uploadFile = '/upload-file';
   static const String youtubeNotes = '/youtube-notes';
   static const String pasteText = '/paste-text';
+  static const String audioNote = '/audio-note';
 }
