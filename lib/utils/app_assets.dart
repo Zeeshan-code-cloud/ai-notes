@@ -17,6 +17,8 @@ class AppAssets {
   static const String homeQuickYoutubeNotes = 'assets/home/youtube_notes.svg';
   static const String homeQuickText = 'assets/home/text.svg';
 
+  static const String clearText = 'assets/icons/clear_text.svg';
+
   static const String settingsHelpCenter = 'assets/settings/help_center.svg';
   static const String settingsPrivacyPolicy = 'assets/settings/privacy_policy.svg';
   static const String settingsTerms = 'assets/settings/terms.svg';

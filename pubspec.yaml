@@ -68,6 +68,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/icons/
     - assets/bottom_nav/
     - assets/on_boarding/
     - assets/settings/

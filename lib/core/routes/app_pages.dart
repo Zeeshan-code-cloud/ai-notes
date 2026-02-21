@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:ai_meeting_notes/features/bottom_nav/export.dart';
 import 'package:ai_meeting_notes/features/onboarding/export.dart';
 import 'package:ai_meeting_notes/features/upload_file/export.dart';
+import 'package:ai_meeting_notes/features/paste_text/export.dart';
 import 'package:ai_meeting_notes/features/youtube_notes/export.dart';
 import 'package:ai_meeting_notes/features/splash/export.dart';
 
@@ -33,6 +34,11 @@ class AppPages {
       name: AppRoutes.youtubeNotes,
       page: () => const YoutubeNotesView(),
       binding: YoutubeNotesBinding(),
+    ),
+    GetPage<PasteTextController>(
+      name: AppRoutes.pasteText,
+      page: () => const PasteTextView(),
+      binding: PasteTextBinding(),
     ),
   ];
 }
