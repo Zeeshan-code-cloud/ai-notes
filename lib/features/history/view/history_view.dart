@@ -29,15 +29,10 @@ class HistoryView extends GetView<HistoryController> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 20,
-                      color: Colors.black,
-                    ),
                     const CustomText(
                       'AI Meetings',
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 24,
                         fontWeight: FontWeight.w700,
                         color: Colors.black,
                       ),

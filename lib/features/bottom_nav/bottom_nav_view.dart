@@ -17,12 +17,12 @@ class BottomNavView extends GetView<BottomNavController> {
         extendBody: true,
         bottomNavigationBar: SafeArea(
           child: Container(
-            margin: const EdgeInsets.fromLTRB(08, 0, 08, 12),
+            margin: const EdgeInsets.fromLTRB(24, 0, 24, 12),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 08),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.20),
+              color: AppColors.white.withValues(alpha: 0.20),
               borderRadius: BorderRadius.circular(100),
-              border: Border.all(color: AppColors.white, width: 2),
+              border: Border.all(color: AppColors.white),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

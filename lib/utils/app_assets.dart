@@ -10,12 +10,19 @@ class AppAssets {
   static const String onboarding1 = 'assets/on_boarding/on_boading_1.png';
   static const String onboarding2 = 'assets/on_boarding/on_boarding_2.png';
 
+  static const String homePremiumBanner = 'assets/home/banner_image.png';
+  static const String homePremiumIcon = 'assets/home/ic_premium.svg';
+  static const String homeQuickAudio = 'assets/home/audio.svg';
+  static const String homeQuickUploadFiles = 'assets/home/upload_files.svg';
+  static const String homeQuickYoutubeNotes = 'assets/home/youtube_notes.svg';
+  static const String homeQuickText = 'assets/home/text.svg';
+
   static const String settingsHelpCenter = 'assets/settings/help_center.svg';
-  static const String settingsPrivacyPolicy =
-      'assets/settings/privacy_policy.svg';
+  static const String settingsPrivacyPolicy = 'assets/settings/privacy_policy.svg';
   static const String settingsTerms = 'assets/settings/terms.svg';
   static const String settingsRateUs = 'assets/settings/rate_us.svg';
   static const String settingsShare = 'assets/settings/share.svg';
   static const String settingsMoreApps = 'assets/settings/more_apps.svg';
   static const String settingsProIcon = 'assets/settings/pro_icon.png';
+
 }

@@ -252,7 +252,7 @@ class _ChatInput extends StatelessWidget {
                   ),
                 ),
                 child: const Icon(
-                  Icons.arrow_upward_rounded,
+                  Icons.send,
                   color: Colors.white,
                 ),
               ),

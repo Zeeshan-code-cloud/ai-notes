@@ -4,13 +4,14 @@ import '../../../core/export.dart';
 import '../../../domain/export.dart';
 import '../ai_chat/view/ai_chat_view.dart';
 import '../history/view/history_view.dart';
+import '../home/view/home_view.dart';
 import '../settings/view/settings_view.dart';
 
 class BottomNavController extends BaseController {
   final RxInt index = 0.obs;
 
   final List<Widget> tabs = <Widget>[
-    const Placeholder(),
+    const HomeView(),
     const HistoryView(),
     const AiChatView(),
     const SettingsView(),
