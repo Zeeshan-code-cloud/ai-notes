@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ai_meeting_notes/utils/export.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class CustomText extends StatelessWidget {
   final String text;
@@ -19,9 +20,12 @@ class CustomText extends StatelessWidget {
       text,
       textAlign: textAlign,
       style: style ??
-          const TextStyle(
-            fontSize: 16,
-            color: AppColors.textPrimary,
+          GoogleFonts.inter(
+            textStyle: const TextStyle(
+              fontSize: 16,
+              color: AppColors.textPrimary,
+              fontFamily: 'Lufga',
+            ),
           ),
     );
   }
