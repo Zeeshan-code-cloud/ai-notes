@@ -244,11 +244,14 @@ class _QuickAccessCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isUploadCard = data.title == 'Upload Files';
+    final bool isYoutubeCard = data.title == 'YouTube Note';
 
     void onTap() {
       if (isUploadCard) {
         Get.toNamed(AppRoutes.uploadFile);
-      }
+      } else if (isYoutubeCard) {
+        Get.toNamed(AppRoutes.youtubeNotes);
+      } 
     }
 
     return GestureDetector(

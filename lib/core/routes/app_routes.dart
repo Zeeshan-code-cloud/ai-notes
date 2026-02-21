@@ -3,4 +3,5 @@ class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String bottomNav = '/bottom-nav';
   static const String uploadFile = '/upload-file';
+  static const String youtubeNotes = '/youtube-notes';
 }

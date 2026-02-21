@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:ai_meeting_notes/features/bottom_nav/export.dart';
 import 'package:ai_meeting_notes/features/onboarding/export.dart';
 import 'package:ai_meeting_notes/features/upload_file/export.dart';
+import 'package:ai_meeting_notes/features/youtube_notes/export.dart';
 import 'package:ai_meeting_notes/features/splash/export.dart';
 
 import 'app_routes.dart';
@@ -27,6 +28,11 @@ class AppPages {
       name: AppRoutes.uploadFile,
       page: () => const UploadFileView(),
       binding: UploadFileBinding(),
+    ),
+    GetPage<YoutubeNotesController>(
+      name: AppRoutes.youtubeNotes,
+      page: () => const YoutubeNotesView(),
+      binding: YoutubeNotesBinding(),
     ),
   ];
 }
