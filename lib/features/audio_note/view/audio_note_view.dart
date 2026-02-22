@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/audio_note_controller.dart';
-import 'audio_note_play_view.dart';
+import '../../text_result/view/text_result_view.dart';
 
 class AudioNoteView extends GetView<AudioNoteController> {
   const AudioNoteView({super.key});
@@ -182,19 +182,15 @@ class _BottomControls extends StatelessWidget {
             final bool isRecording = state == AudioNoteState.recording;
 
             return GestureDetector(
-              onTap: () {
-                if (isRecording) {
-                  final int recordedSeconds = controller.seconds.value;
-                  controller.onRecordPressed();
-                  if (recordedSeconds > 0) {
-                    Get.to(
-                      () => AudioNotePlayView(durationSeconds: recordedSeconds),
-                    );
-                  }
-                } else {
-                  controller.onRecordPressed();
-                }
-              },
+              onTap: isRecording
+                  ? null
+                  : () async {
+                      final String? text = await controller
+                          .recordAndTranscribe();
+                      if (text != null && text.trim().isNotEmpty) {
+                        Get.to(() => TextResultView(originalText: text));
+                      }
+                    },
               child: Container(
                 width: 82,
                 height: 82,

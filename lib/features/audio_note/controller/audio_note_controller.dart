@@ -3,18 +3,17 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
+import '../../../core/services/export.dart';
 
-enum AudioNoteState {
-  idle,
-  recording,
-  playing,
-}
+enum AudioNoteState { idle, recording, playing }
 
 class AudioNoteController extends BaseController {
   final Rx<AudioNoteState> state = AudioNoteState.idle.obs;
   final RxInt seconds = 0.obs;
 
   Timer? _timer;
+  final AudioTranscriptionService _transcriptionService =
+      AudioTranscriptionServiceImpl();
 
   bool get hasRecording => seconds.value > 0;
 
@@ -30,35 +29,27 @@ class AudioNoteController extends BaseController {
     _timer = null;
   }
 
-  void onRecordPressed() {
+  void onDeletePressed() {
+    _stopTimer();
+    seconds.value = 0;
+    state.value = AudioNoteState.idle;
+  }
+
+  Future<String?> recordAndTranscribe() async {
     if (state.value == AudioNoteState.recording) {
-      _stopTimer();
-      state.value = AudioNoteState.playing;
-      return;
+      return null;
     }
 
     seconds.value = 0;
     state.value = AudioNoteState.recording;
     _startTimer();
-  }
 
-  void onPlayPausePressed() {
-    if (!hasRecording) {
-      return;
-    }
+    final String? text = await _transcriptionService.transcribeFromMic();
 
-    if (state.value == AudioNoteState.playing) {
-      state.value = AudioNoteState.idle;
-      return;
-    }
-
-    state.value = AudioNoteState.playing;
-  }
-
-  void onDeletePressed() {
     _stopTimer();
-    seconds.value = 0;
     state.value = AudioNoteState.idle;
+
+    return text;
   }
 
   String get formattedTime {
@@ -75,4 +66,3 @@ class AudioNoteController extends BaseController {
     super.onClose();
   }
 }
-

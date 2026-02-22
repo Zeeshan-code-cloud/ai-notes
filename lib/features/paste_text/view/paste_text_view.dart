@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/paste_text_controller.dart';
-import 'paste_text_result_view.dart';
+import '../../text_result/view/text_result_view.dart';
 
 class PasteTextView extends GetView<PasteTextController> {
   const PasteTextView({super.key});
@@ -61,7 +61,7 @@ class PasteTextView extends GetView<PasteTextController> {
                     onPressed: controller.canSummarize
                         ? () {
                             Get.to(
-                              () => PasteTextResultView(
+                              () => TextResultView(
                                 originalText: controller.text.value,
                               ),
                             );

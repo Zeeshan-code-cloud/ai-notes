@@ -4,10 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 
-class PasteTextResultView extends StatelessWidget {
+class TextResultView extends StatelessWidget {
   final String originalText;
 
-  const PasteTextResultView({super.key, required this.originalText});
+  const TextResultView({super.key, required this.originalText});
 
   @override
   Widget build(BuildContext context) {
@@ -84,33 +84,33 @@ class _ResultMenuButton extends StatelessWidget {
       },
       itemBuilder: (BuildContext context) =>
           <PopupMenuEntry<_ResultMenuAction>>[
-            _ResultMenuItem(
-              action: _ResultMenuAction.translate,
-              iconPath: AppAssets.menuTranslate,
-              label: 'Translate',
-            ),
-            _ResultMenuItem(
-              action: _ResultMenuAction.editSummary,
-              iconPath: AppAssets.menuEditSummary,
-              label: 'Edit Summary',
-            ),
-            _ResultMenuItem(
-              action: _ResultMenuAction.listenSummary,
-              iconPath: AppAssets.menuListenSummary,
-              label: 'Listen Summary',
-            ),
-            _ResultMenuItem(
-              action: _ResultMenuAction.exportPdf,
-              iconPath: AppAssets.menuExportPdf,
-              label: 'Export PDF',
-            ),
-            _ResultMenuItem(
-              action: _ResultMenuAction.deleteRecord,
-              iconPath: AppAssets.menuDelete,
-              label: 'Delete Record',
-              isDestructive: true,
-            ),
-          ],
+        _ResultMenuItem(
+          action: _ResultMenuAction.translate,
+          iconPath: AppAssets.menuTranslate,
+          label: 'Translate',
+        ),
+        _ResultMenuItem(
+          action: _ResultMenuAction.editSummary,
+          iconPath: AppAssets.menuEditSummary,
+          label: 'Edit Summary',
+        ),
+        _ResultMenuItem(
+          action: _ResultMenuAction.listenSummary,
+          iconPath: AppAssets.menuListenSummary,
+          label: 'Listen Summary',
+        ),
+        _ResultMenuItem(
+          action: _ResultMenuAction.exportPdf,
+          iconPath: AppAssets.menuExportPdf,
+          label: 'Export PDF',
+        ),
+        _ResultMenuItem(
+          action: _ResultMenuAction.deleteRecord,
+          iconPath: AppAssets.menuDelete,
+          label: 'Delete Record',
+          isDestructive: true,
+        ),
+      ],
       child: Container(
         width: 32,
         height: 32,
@@ -542,3 +542,4 @@ class _TranscriptCard extends StatelessWidget {
     );
   }
 }
+
