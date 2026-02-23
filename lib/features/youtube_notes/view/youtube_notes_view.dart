@@ -54,11 +54,71 @@ class YoutubeNotesView extends GetView<YoutubeNotesController> {
                 const SizedBox(height: 24),
                 _UrlInputField(),
                 const SizedBox(height: 16),
-                CustomButton(
-                  label: 'Generates Notes',
-                  borderRadius: 15,
-                  onPressed: () {},
+                Obx( () {
+                    return CustomButton(
+                      label: controller.isLoading.value ?'Generating...' : 'Generates Notes',
+                      borderRadius: 15,
+                      onPressed: () => controller.generateNotes(),
+                    );
+                  }
                 ),
+                // const SizedBox(height: 16),
+                // Obx(
+                //   () {
+                //     if (controller.isLoading.value) {
+                //       return const Center(
+                //         child: Padding(
+                //           padding: EdgeInsets.symmetric(vertical: 8),
+                //           child: CircularProgressIndicator(),
+                //         ),
+                //       );
+                //     }
+                //
+                //     if (controller.errorMessage.value.isNotEmpty) {
+                //       return Padding(
+                //         padding: const EdgeInsets.symmetric(vertical: 8),
+                //         child: CustomText(
+                //           controller.errorMessage.value,
+                //           style: const TextStyle(
+                //             color: Colors.red,
+                //             fontSize: 14,
+                //             fontWeight: FontWeight.w500,
+                //           ),
+                //         ),
+                //       );
+                //     }
+                //
+                //     if (controller.transcriptText.value.isEmpty) {
+                //       return const SizedBox.shrink();
+                //     }
+                //
+                //     return ConstrainedBox(
+                //       constraints: const BoxConstraints(
+                //         maxHeight: 200,
+                //       ),
+                //       child: Container(
+                //         width: double.infinity,
+                //         padding: const EdgeInsets.all(16),
+                //         decoration: BoxDecoration(
+                //           color: Colors.white.withValues(alpha: 0.8),
+                //           borderRadius: BorderRadius.circular(18),
+                //           border:
+                //               Border.all(color: const Color(0xFFE5E7EB)),
+                //         ),
+                //         child: SingleChildScrollView(
+                //           child: CustomText(
+                //             controller.transcriptText.value,
+                //             style: const TextStyle(
+                //               fontSize: 14,
+                //               fontWeight: FontWeight.w400,
+                //               color: Color(0xFF111827),
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     );
+                //   },
+                // ),
                 const SizedBox(height: 16),
                 _HowItWorksCard(),
                 const Spacer(),

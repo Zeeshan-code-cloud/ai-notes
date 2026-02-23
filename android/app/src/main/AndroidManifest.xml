@@ -1,4 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Microphone -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+
+    <!-- Required for speech recognition on some devices -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="Ai Meeting Notes"
         android:name="${applicationName}"

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/export.dart';
@@ -34,24 +35,64 @@ class AudioNoteController extends BaseController {
     seconds.value = 0;
     state.value = AudioNoteState.idle;
   }
+  Future<bool> requestMicPermission() async {
+    var status = await Permission.microphone.status;
 
+    if (status.isGranted) return true;
+
+    status = await Permission.microphone.request();
+
+    return status.isGranted;
+  }
   Future<String?> recordAndTranscribe() async {
+    print("🎙️ recordAndTranscribe() called");
+    print("👉 Current state: ${state.value}");
+    requestMicPermission();
     if (state.value == AudioNoteState.recording) {
+      print("⚠️ Already recording. Ignoring call.");
       return null;
     }
 
-    seconds.value = 0;
-    state.value = AudioNoteState.recording;
-    _startTimer();
+    try {
+      seconds.value = 0;
+      state.value = AudioNoteState.recording;
 
-    final String? text = await _transcriptionService.transcribeFromMic();
+      print("🟢 State changed to RECORDING");
+      print("⏱️ Timer starting...");
 
-    _stopTimer();
-    state.value = AudioNoteState.idle;
+      _startTimer();
 
-    return text;
+      print("🎤 Calling transcription service...");
+      final stopwatch = Stopwatch()..start();
+
+      final String? text =
+      await _transcriptionService.transcribeFromMic();
+
+      stopwatch.stop();
+
+      print("✅ Transcription finished");
+      print("⏳ Duration: ${stopwatch.elapsedMilliseconds} ms");
+
+      if (text == null) {
+        print("⚠️ Transcription returned NULL");
+      } else {
+        print("📝 Transcription result: $text");
+      }
+
+      return text;
+    } catch (e, stackTrace) {
+      print("❌ Error during transcription:");
+      print(e);
+      print(stackTrace);
+      return null;
+    } finally {
+      print("🛑 Stopping timer...");
+      _stopTimer();
+
+      state.value = AudioNoteState.idle;
+      print("🔵 State changed to IDLE");
+    }
   }
-
   String get formattedTime {
     final int minutes = seconds.value ~/ 60;
     final int secs = seconds.value % 60;
