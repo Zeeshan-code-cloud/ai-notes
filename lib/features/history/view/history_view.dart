@@ -27,7 +27,7 @@ class HistoryView extends GetView<HistoryController> {
               Padding(
                 padding: AppUtils.screenPadding(context).copyWith(top: 24),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     const CustomText(
                       'AI Meetings',
@@ -43,20 +43,16 @@ class HistoryView extends GetView<HistoryController> {
               ),
               const SizedBox(height: 16),
               Expanded(
-                child: Padding(
-                  padding:
-                      AppUtils.screenPadding(context).copyWith(bottom: 24),
-                  child: Obx(
-                    () => ListView.separated(
-                      itemCount: controller.items.length,
-                      separatorBuilder:
-                          (BuildContext context, int index) =>
-                              const SizedBox(height: 12),
-                      itemBuilder: (BuildContext context, int index) {
-                        final HistoryItem item = controller.items[index];
-                        return _HistoryTile(item: item);
-                      },
-                    ),
+                child: Obx(
+                  () => ListView.separated(
+                    itemCount: controller.items.length,
+                    padding: EdgeInsets.symmetric(horizontal: 08),
+                    separatorBuilder: (BuildContext context, int index) =>
+                            const SizedBox(height: 12),
+                    itemBuilder: (BuildContext context, int index) {
+                      final HistoryItem item = controller.items[index];
+                      return _HistoryTile(item: item);
+                    },
                   ),
                 ),
               ),

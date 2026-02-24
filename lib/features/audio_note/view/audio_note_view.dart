@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/audio_note_controller.dart';
-import '../../text_result/view/text_result_view.dart';
+import '../../text_result/export.dart';
 
 class AudioNoteView extends GetView<AudioNoteController> {
   const AudioNoteView({super.key});
@@ -182,15 +182,12 @@ class _BottomControls extends StatelessWidget {
             final bool isRecording = state == AudioNoteState.recording;
 
             return GestureDetector(
-              onTap: isRecording
-                  ? null
-                  : () async {
-                      final String? text = await controller
-                          .recordAndTranscribe();
-                      if (text != null && text.trim().isNotEmpty) {
-                        Get.to(() => TextResultView(originalText: text));
-                      }
-                    },
+              onTap: () => controller.toggleRecording((text) {
+                Get.to(
+                  () => TextResultView(originalText: text),
+                  binding: TextResultBinding(),
+                );
+              }),
               child: Container(
                 width: 82,
                 height: 82,
@@ -210,7 +207,7 @@ class _BottomControls extends StatelessWidget {
                     ),
                     child: Center(
                       child: Icon(
-                        isRecording ? Icons.pause_rounded : Icons.mic,
+                        isRecording ? Icons.stop_rounded : Icons.mic,
                         color: Colors.white,
                         size: 30,
                       ),

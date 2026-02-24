@@ -10,11 +10,27 @@ class AudioTranscriptionServiceImpl implements AudioTranscriptionService {
 
   @override
   Future<void> init() async {
+    print("🎙️ SpeechToText init() called");
     if (_initialized) {
+      print("✅ SpeechToText already initialized");
       return;
     }
-    final bool available = await _speechToText.initialize();
-    _initialized = available;
+    try {
+      final bool available = await _speechToText.initialize(
+        onError: (errorNotification) {
+          print("❌ SpeechToText errorNotification: $errorNotification");
+          _initialized = false;
+        },
+        onStatus: (status) {
+          print("🎙️ SpeechToText status: $status");
+        },
+      );
+      _initialized = available;
+      print("🎙️ SpeechToText available: $available");
+    } catch (e) {
+      print("❌ Error during SpeechToText init: $e");
+      _initialized = false;
+    }
   }
 
   @override
@@ -26,50 +42,39 @@ class AudioTranscriptionServiceImpl implements AudioTranscriptionService {
   }
 
   @override
-  Future<String?> transcribeFromMic({
-    Duration listenFor = const Duration(seconds: 60),
-    Duration pauseFor = const Duration(seconds: 3),
+  bool get isListening => _speechToText.isListening;
+
+  String _lastRecognizedWords = '';
+
+  @override
+  Future<void> startListening({
+    required Function(String) onResult,
+    required Function(dynamic) onError,
     String? localeId,
   }) async {
     final bool available = await isAvailable();
     if (!available) {
-      return null;
+      onError('Speech to text not available');
+      return;
     }
 
-    final Completer<String?> completer = Completer<String?>();
-    String lastRecognizedWords = '';
-
+    _lastRecognizedWords = '';
     await _speechToText.listen(
       onResult: (result) {
-        lastRecognizedWords = result.recognizedWords;
-        if (result.finalResult && !completer.isCompleted) {
-          completer.complete(
-            lastRecognizedWords.isEmpty ? null : lastRecognizedWords,
-          );
-        }
+        _lastRecognizedWords = result.recognizedWords;
+        onResult(_lastRecognizedWords);
       },
-      listenFor: listenFor,
-      pauseFor: pauseFor,
+      listenFor: const Duration(minutes: 5), // User manually stops
+      pauseFor: const Duration(seconds: 10), // Give more time for pauses
       localeId: localeId,
     );
+  }
 
-    completer.future.then((_) async {
-      if (_speechToText.isListening) {
-        await _speechToText.stop();
-      }
-    });
-
-    return completer.future.timeout(
-      listenFor + const Duration(seconds: 2),
-      onTimeout: () async {
-        if (_speechToText.isListening) {
-          await _speechToText.stop();
-        }
-        if (lastRecognizedWords.isEmpty) {
-          return null;
-        }
-        return lastRecognizedWords;
-      },
-    );
+  @override
+  Future<String?> stopListening() async {
+    if (_speechToText.isListening) {
+      await _speechToText.stop();
+    }
+    return _lastRecognizedWords.isEmpty ? null : _lastRecognizedWords;
   }
 }

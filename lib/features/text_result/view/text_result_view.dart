@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
+import '../controller/text_result_controller.dart';
+import '../../summary_player/export.dart';
 
-class TextResultView extends StatelessWidget {
+class TextResultView extends GetView<TextResultController> {
   final String originalText;
 
   const TextResultView({super.key, required this.originalText});
 
   @override
   Widget build(BuildContext context) {
+    controller.setText(originalText);
+
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -32,23 +37,96 @@ class TextResultView extends StatelessWidget {
                   title: 'Meeting Summary',
                   trailing: _ResultMenuButton(),
                 ),
-                const SizedBox(height: 24),
-                const _SummaryHeaderCard(),
                 const SizedBox(height: 16),
+                const _KeyInsightsCard(),
+                const SizedBox(height: 08),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        const _KeyInsightsCard(),
-                        const SizedBox(height: 16),
+                        const _SummaryHeaderCard(),
+                        const SizedBox(height: 08),
                         _TranscriptCard(text: originalText),
                       ],
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                _SummarizeButton(controller: controller),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummarizeButton extends StatelessWidget {
+  final TextResultController controller;
+
+  const _SummarizeButton({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(
+      () => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        margin: EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: const CustomText(
+                'Would you like to summarize this text?',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF4B5563),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            controller.isSummarizing.value
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Color(0xFF7B61FF),
+                      ),
+                    ),
+                  )
+                : GestureDetector(
+                    onTap: () => controller.summarizeAndGoToChat(),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF8B5CF6), Color(0xFFF973D1)],
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.send,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+          ],
         ),
       ),
     );
@@ -69,7 +147,8 @@ class _ResultMenuButton extends StatelessWidget {
     return PopupMenuButton<_ResultMenuAction>(
       padding: EdgeInsets.zero,
       offset: const Offset(0, 36),
-      elevation: 0,
+      elevation: 4,
+      shadowColor: Colors.black.withValues(alpha: 0.2),
       color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onSelected: (_ResultMenuAction action) {
@@ -80,37 +159,42 @@ class _ResultMenuButton extends StatelessWidget {
             backgroundColor: Colors.transparent,
             builder: (BuildContext context) => const _TranslationSheet(),
           );
+        } else if (action == _ResultMenuAction.listenSummary) {
+          Get.to(
+            () => const SummaryPlayerView(),
+            binding: SummaryPlayerBinding(),
+          );
         }
       },
       itemBuilder: (BuildContext context) =>
           <PopupMenuEntry<_ResultMenuAction>>[
-        _ResultMenuItem(
-          action: _ResultMenuAction.translate,
-          iconPath: AppAssets.menuTranslate,
-          label: 'Translate',
-        ),
-        _ResultMenuItem(
-          action: _ResultMenuAction.editSummary,
-          iconPath: AppAssets.menuEditSummary,
-          label: 'Edit Summary',
-        ),
-        _ResultMenuItem(
-          action: _ResultMenuAction.listenSummary,
-          iconPath: AppAssets.menuListenSummary,
-          label: 'Listen Summary',
-        ),
-        _ResultMenuItem(
-          action: _ResultMenuAction.exportPdf,
-          iconPath: AppAssets.menuExportPdf,
-          label: 'Export PDF',
-        ),
-        _ResultMenuItem(
-          action: _ResultMenuAction.deleteRecord,
-          iconPath: AppAssets.menuDelete,
-          label: 'Delete Record',
-          isDestructive: true,
-        ),
-      ],
+            _ResultMenuItem(
+              action: _ResultMenuAction.translate,
+              iconPath: AppAssets.menuTranslate,
+              label: 'Translate',
+            ),
+            _ResultMenuItem(
+              action: _ResultMenuAction.editSummary,
+              iconPath: AppAssets.menuEditSummary,
+              label: 'Edit Summary',
+            ),
+            _ResultMenuItem(
+              action: _ResultMenuAction.listenSummary,
+              iconPath: AppAssets.menuListenSummary,
+              label: 'Listen Summary',
+            ),
+            _ResultMenuItem(
+              action: _ResultMenuAction.exportPdf,
+              iconPath: AppAssets.menuExportPdf,
+              label: 'Export PDF',
+            ),
+            _ResultMenuItem(
+              action: _ResultMenuAction.deleteRecord,
+              iconPath: AppAssets.menuDelete,
+              label: 'Delete Record',
+              isDestructive: true,
+            ),
+          ],
       child: Container(
         width: 32,
         height: 32,
@@ -356,7 +440,7 @@ class _SummaryHeaderCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -398,8 +482,15 @@ class _SummaryHeaderCard extends StatelessWidget {
   }
 }
 
-class _KeyInsightsCard extends StatelessWidget {
+class _KeyInsightsCard extends StatefulWidget {
   const _KeyInsightsCard();
+
+  @override
+  State<_KeyInsightsCard> createState() => _KeyInsightsCardState();
+}
+
+class _KeyInsightsCardState extends State<_KeyInsightsCard> {
+  bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -408,7 +499,7 @@ class _KeyInsightsCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -419,33 +510,54 @@ class _KeyInsightsCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          Row(
-            children: [
-              Icon(Icons.auto_awesome, color: Color(0xFFF973D1), size: 20),
-              SizedBox(width: 8),
-              CustomText(
-                'Key Insights',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.black,
+        children: [
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isExpanded = !_isExpanded;
+              });
+            },
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.auto_awesome,
+                  color: Color(0xFFF973D1),
+                  size: 20,
                 ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: CustomText(
+                    'Key Insights',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.black,
+                    ),
+                  ),
+                ),
+                Icon(
+                  _isExpanded ? Icons.expand_less : Icons.expand_more,
+                  color: const Color(0xFF9CA3AF),
+                  size: 20,
+                ),
+              ],
+            ),
           ),
-          SizedBox(height: 12),
-          _BulletText(
-            'The team agreed to prioritize the mobile-first redesign for the upcoming quarter.',
-          ),
-          SizedBox(height: 8),
-          _BulletText(
-            'Focus on improving user retention through onboarding and in-app guidance.',
-          ),
-          SizedBox(height: 8),
-          _BulletText(
-            'Key action items were assigned to product, design, and marketing teams.',
-          ),
+          if (_isExpanded) ...[
+            const SizedBox(height: 12),
+            const _BulletText(
+              'The team agreed to prioritize the mobile-first redesign for the upcoming quarter.',
+            ),
+            const SizedBox(height: 8),
+            const _BulletText(
+              'Focus on improving user retention through onboarding and in-app guidance.',
+            ),
+            const SizedBox(height: 8),
+            const _BulletText(
+              'Key action items were assigned to product, design, and marketing teams.',
+            ),
+          ],
         ],
       ),
     );
@@ -498,7 +610,7 @@ class _TranscriptCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -542,4 +654,3 @@ class _TranscriptCard extends StatelessWidget {
     );
   }
 }
-

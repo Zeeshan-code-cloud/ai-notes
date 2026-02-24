@@ -5,9 +5,13 @@ abstract class AudioTranscriptionService {
 
   Future<bool> isAvailable();
 
-  Future<String?> transcribeFromMic({
-    Duration listenFor = const Duration(seconds: 60),
-    Duration pauseFor = const Duration(seconds: 3),
+  Future<void> startListening({
+    required Function(String) onResult,
+    required Function(dynamic) onError,
     String? localeId,
   });
+
+  Future<String?> stopListening();
+
+  bool get isListening;
 }

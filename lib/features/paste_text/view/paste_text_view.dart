@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/paste_text_controller.dart';
-import '../../text_result/view/text_result_view.dart';
+import '../../text_result/export.dart';
 
 class PasteTextView extends GetView<PasteTextController> {
   const PasteTextView({super.key});
@@ -20,10 +20,7 @@ class PasteTextView extends GetView<PasteTextController> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: <Color>[
-              Color(0xFFE6DFFF),
-              Color(0xFFF7D9F5),
-            ],
+            colors: <Color>[Color(0xFFE6DFFF), Color(0xFFF7D9F5)],
           ),
         ),
         child: SafeArea(
@@ -64,6 +61,7 @@ class PasteTextView extends GetView<PasteTextController> {
                               () => TextResultView(
                                 originalText: controller.text.value,
                               ),
+                              binding: TextResultBinding(),
                             );
                           }
                         : null,

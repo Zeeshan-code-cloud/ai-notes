@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/export.dart';
-import '../../text_result/view/text_result_view.dart';
+import '../../text_result/export.dart';
 
 class YoutubeNotesController extends BaseController {
   final RxString youtubeUrl = ''.obs;
@@ -38,10 +38,14 @@ class YoutubeNotesController extends BaseController {
     errorMessage.value = '';
 
     try {
-      final String transcript = await _transcriptService.fetchTranscript(videoId);
+      final String transcript = await _transcriptService.fetchTranscript(
+        videoId,
+      );
       transcriptText.value = transcript;
-      Get.to(() => TextResultView(originalText: transcriptText.value));
-
+      Get.to(
+        () => TextResultView(originalText: transcriptText.value),
+        binding: TextResultBinding(),
+      );
     } catch (_) {
       errorMessage.value =
           'Failed to fetch transcript. Please try again later.';
@@ -73,8 +77,7 @@ class YoutubeNotesController extends BaseController {
     }
 
     if (uri.host.contains('youtube.com')) {
-      if (uri.pathSegments.contains('shorts') &&
-          uri.pathSegments.length >= 2) {
+      if (uri.pathSegments.contains('shorts') && uri.pathSegments.length >= 2) {
         final int index = uri.pathSegments.indexOf('shorts');
         if (index != -1 && uri.pathSegments.length > index + 1) {
           return uri.pathSegments[index + 1];
@@ -94,4 +97,3 @@ class YoutubeNotesController extends BaseController {
     return null;
   }
 }
-

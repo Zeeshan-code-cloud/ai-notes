@@ -44,26 +44,72 @@ class AiChatView extends GetView<AiChatController> {
                   padding: AppUtils.screenPadding(context)
                       .copyWith(top: 0, bottom: 16),
                   child: Obx(
-                    () => ListView.builder(
-                      controller: controller.scrollController,
-                      itemCount: controller.messages.length,
-                      padding: const EdgeInsets.only(top: 8, bottom: 8),
-                      itemBuilder: (BuildContext context, int index) {
-                        final ChatMessage message =
-                            controller.messages[index];
-                        final bool isAssistant =
-                            message.sender == ChatSender.assistant;
-                        final bool showHeader = isAssistant &&
-                            (index == 0 ||
-                                controller.messages[index - 1].sender !=
-                                    ChatSender.assistant);
+                    () => Stack(
+                      children: [
+                        ListView.builder(
+                          controller: controller.scrollController,
+                          itemCount: controller.messages.length,
+                          padding: const EdgeInsets.only(top: 8, bottom: 8),
+                          itemBuilder: (BuildContext context, int index) {
+                            final ChatMessage message =
+                                controller.messages[index];
+                            final bool isAssistant =
+                                message.sender == ChatSender.assistant;
+                            final bool showHeader = isAssistant &&
+                                (index == 0 ||
+                                    controller.messages[index - 1].sender !=
+                                        ChatSender.assistant);
 
-                        return _ChatBubble(
-                          message: message,
-                          isAssistant: isAssistant,
-                          showHeader: showHeader,
-                        );
-                      },
+                            return _ChatBubble(
+                              message: message,
+                              isAssistant: isAssistant,
+                              showHeader: showHeader,
+                            );
+                          },
+                        ),
+                        if (controller.isLoading.value)
+                          Positioned(
+                            bottom: 10,
+                            left: 0,
+                            right: 0,
+                            child: Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.9),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 10,
+                                    )
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(
+                                      width: 12,
+                                      height: 12,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                            Color(0xFF7B61FF)),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const CustomText(
+                                      'AI is typing...',
+                                      style: TextStyle(
+                                          fontSize: 12, color: Color(0xFF7B61FF)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),

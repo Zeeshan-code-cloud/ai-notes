@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
+import '../../../core/services/open_router_service.dart';
 
 enum ChatSender {
   assistant,
@@ -21,49 +22,61 @@ class ChatMessage {
 }
 
 class AiChatController extends BaseController {
-  final RxList<ChatMessage> messages = <ChatMessage>[
-    ChatMessage(
-      sender: ChatSender.assistant,
-      text:
-          'Hello! I have processed the notes from today\'s product sync. I can help you summarize the main goals or list assigned tasks. What would you like to know?',
-      time: '10:2 AM',
-    ),
-    ChatMessage(
-      sender: ChatSender.user,
-      text:
-          'Hello! I\'ve processed the notes from today\'s product sync, I can help?',
-      time: '10:2 AM',
-    ),
-    ChatMessage(
-      sender: ChatSender.assistant,
-      text:
-          'Hello! I have processed the notes from today\'s product sync. I can help you summarize the main goals or list assigned tasks. What would you like to know?',
-      time: '10:2 AM',
-    ),
-    ChatMessage(
-      sender: ChatSender.user,
-      text:
-          'Hello! I\'ve processed the notes from today\'s product sync, I can help?',
-      time: '10:2 AM',
-    ),
-  ].obs;
+  final OpenRouterService _openRouterService = OpenRouterServiceImpl();
+  final RxString contextText = ''.obs;
+
+  final RxList<ChatMessage> messages = <ChatMessage>[].obs;
 
   final TextEditingController inputController = TextEditingController();
   final ScrollController scrollController = ScrollController();
 
-  void sendMessage() {
-    final String trimmed = inputController.text.trim();
-    if (trimmed.isEmpty) return;
+  final RxBool isLoading = false.obs;
 
-    final ChatMessage message = ChatMessage(
+  void setInitialContext(String originalText, String summaryText) {
+    contextText.value = originalText;
+    messages.clear();
+    messages.add(ChatMessage(
+      sender: ChatSender.user,
+      text: originalText,
+      time: _formatTime(TimeOfDay.now()),
+    ));
+    messages.add(ChatMessage(
+      sender: ChatSender.assistant,
+      text: summaryText,
+      time: _formatTime(TimeOfDay.now()),
+    ));
+    _scrollToEnd();
+  }
+
+  Future<void> sendMessage() async {
+    final String trimmed = inputController.text.trim();
+    if (trimmed.isEmpty || isLoading.value) return;
+
+    final ChatMessage userMessage = ChatMessage(
       sender: ChatSender.user,
       text: trimmed,
       time: _formatTime(TimeOfDay.now()),
     );
 
-    messages.add(message);
+    messages.add(userMessage);
     inputController.clear();
     _scrollToEnd();
+
+    isLoading.value = true;
+    try {
+      final response = await _openRouterService.chat(trimmed, contextText.value);
+      final ChatMessage assistantMessage = ChatMessage(
+        sender: ChatSender.assistant,
+        text: response,
+        time: _formatTime(TimeOfDay.now()),
+      );
+      messages.add(assistantMessage);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to get response: $e');
+    } finally {
+      isLoading.value = false;
+      _scrollToEnd();
+    }
   }
 
   String _formatTime(TimeOfDay timeOfDay) {
