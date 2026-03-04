@@ -78,6 +78,9 @@ app.*.map.json
 # Coverage
 coverage/
 
+# Environment
+.env
+
 # Generated localization files
 *.g.dart
 

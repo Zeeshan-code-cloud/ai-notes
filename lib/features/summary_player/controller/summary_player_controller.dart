@@ -1,19 +1,41 @@
 import 'dart:async';
 import 'package:get/get.dart';
 import '../../../core/base/base_controller.dart';
+import '../../../core/services/tts_service.dart';
 
 class SummaryPlayerController extends BaseController {
+  final TtsService _ttsService = TtsServiceImpl();
   final RxBool isPlaying = false.obs;
   final Rx<Duration> currentPosition = Duration.zero.obs;
-  final Rx<Duration> totalDuration = const Duration(minutes: 3, seconds: 40).obs;
+  final Rx<Duration> totalDuration = const Duration(minutes: 0, seconds: 0).obs;
   
+  String _textToSpeak = "";
   Timer? _timer;
+
+  void setSummaryText(String text) {
+    _textToSpeak = text;
+    // Estimate duration: average speaking rate is ~150 words per minute
+    final wordCount = text.split(' ').length;
+    final estimatedSeconds = (wordCount / 150 * 60).toInt();
+    totalDuration.value = Duration(seconds: estimatedSeconds);
+    
+    _ttsService.setCompletionHandler(() {
+      isPlaying.value = false;
+      _stopTimer();
+      currentPosition.value = totalDuration.value;
+    });
+    
+    // Auto-start
+    togglePlayPause();
+  }
 
   void togglePlayPause() {
     isPlaying.value = !isPlaying.value;
     if (isPlaying.value) {
+      _ttsService.speak(_textToSpeak);
       _startTimer();
     } else {
+      _ttsService.pause();
       _stopTimer();
     }
   }

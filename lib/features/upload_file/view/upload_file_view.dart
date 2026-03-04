@@ -58,9 +58,11 @@ class UploadFileView extends GetView<UploadFileController> {
                 const SizedBox(height: 16),
                 Obx(
                   () => CustomButton(
-                    label: 'Continue',
+                    label: controller.isLoading.value ? 'Transcribing...' : 'Continue',
                     borderRadius: 12,
-                    onPressed: controller.hasFileSelected.value ? () {} : null,
+                    onPressed: controller.hasFileSelected.value && !controller.isLoading.value
+                        ? () => controller.continueToSummary()
+                        : null,
                   ),
                 ),
                 const SizedBox(height: 16),

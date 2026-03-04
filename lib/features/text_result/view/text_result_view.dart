@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
@@ -14,46 +15,103 @@ class TextResultView extends GetView<TextResultController> {
 
   @override
   Widget build(BuildContext context) {
-    controller.setText(originalText);
+    controller.setTranscript(originalText);
 
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[Color(0xFFE6DFFF), Color(0xFFF7D9F5)],
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0xFFE6DFFF), Color(0xFFF7D9F5)],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: AppUtils.screenPadding(context).copyWith(top: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CustomAppBar(
-                  title: 'Meeting Summary',
-                  trailing: _ResultMenuButton(),
-                ),
-                const SizedBox(height: 16),
-                const _KeyInsightsCard(),
-                const SizedBox(height: 08),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
+          child: SafeArea(
+            child: Padding(
+              padding: AppUtils.screenPadding(context).copyWith(top: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomAppBar(
+                    title: 'Meeting Summary',
+                    trailing: _ResultMenuButton(),
+                  ),
+                  const SizedBox(height: 16),
+                  TabBar(
+                    dividerColor: Colors.transparent,
+                    indicatorColor: const Color(0xFF8B5CF6),
+                    labelColor: const Color(0xFF8B5CF6),
+                    unselectedLabelColor: const Color(0xFF6B7280),
+                    labelStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    onTap: controller.onTabChanged,
+                    tabs: const [
+                      Tab(text: 'Transcript'),
+                      Tab(text: 'Summary'),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: TabBarView(
+                      physics: const NeverScrollableScrollPhysics(),
                       children: [
-                        const _SummaryHeaderCard(),
-                        const SizedBox(height: 08),
-                        _TranscriptCard(text: originalText),
+                        // Transcript Tab
+                        SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              const _SummaryHeaderCard(),
+                              const SizedBox(height: 16),
+                              _TranscriptCard(text: originalText),
+                            ],
+                          ),
+                        ),
+                        // Summary Tab
+                        Obx(() {
+                          if (controller.isSummarizing.value) {
+                            return const Center(
+                              child: CircularProgressIndicator(
+                                color: Color(0xFF8B5CF6),
+                              ),
+                            );
+                          }
+                          if (controller.summary.value.isEmpty) {
+                            return const Center(
+                              child: CustomText(
+                                'Switch to this tab to generate summary',
+                                style: TextStyle(color: Color(0xFF6B7280)),
+                              ),
+                            );
+                          }
+                          return SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                const _KeyInsightsCard(),
+                                const SizedBox(height: 16),
+                                Obx(
+                                  () => _SummaryContentCard(
+                                    text: controller.summary.value,
+                                    isEditing: controller.isEditing.value,
+                                    editController:
+                                        controller.summaryEditController,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                _SummarizeButton(controller: controller),
-              ],
+                  const SizedBox(height: 16),
+                  _ChatButton(controller: controller),
+                ],
+              ),
             ),
           ),
         ),
@@ -62,72 +120,111 @@ class TextResultView extends GetView<TextResultController> {
   }
 }
 
-class _SummarizeButton extends StatelessWidget {
-  final TextResultController controller;
+class _SummaryContentCard extends StatelessWidget {
+  final String text;
+  final bool isEditing;
+  final TextEditingController editController;
 
-  const _SummarizeButton({required this.controller});
+  const _SummaryContentCard({
+    required this.text,
+    required this.isEditing,
+    required this.editController,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        margin: EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: const CustomText(
-                'Would you like to summarize this text?',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF4B5563),
-                ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: isEditing
+          ? TextField(
+              controller: editController,
+              maxLines: null,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF4B5563),
+                height: 1.5,
+              ),
+              decoration: const InputDecoration(border: InputBorder.none),
+            )
+          : CustomText(
+              text,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF4B5563),
+                height: 1.5,
               ),
             ),
-            const SizedBox(width: 12),
-            controller.isSummarizing.value
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Color(0xFF7B61FF),
-                      ),
-                    ),
-                  )
-                : GestureDetector(
-                    onTap: () => controller.summarizeAndGoToChat(),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [Color(0xFF8B5CF6), Color(0xFFF973D1)],
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.send,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-          ],
-        ),
+    );
+  }
+}
+
+class _ChatButton extends StatelessWidget {
+  final TextResultController controller;
+
+  const _ChatButton({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const Expanded(
+            child: CustomText(
+              'Ask a question about the meeting...',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF4B5563),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: () => controller.goToChat(),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [Color(0xFF8B5CF6), Color(0xFFF973D1)],
+                ),
+              ),
+              child: const Icon(
+                Icons.chat_bubble_outline_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -160,10 +257,21 @@ class _ResultMenuButton extends StatelessWidget {
             builder: (BuildContext context) => const _TranslationSheet(),
           );
         } else if (action == _ResultMenuAction.listenSummary) {
-          Get.to(
-            () => const SummaryPlayerView(),
-            binding: SummaryPlayerBinding(),
-          );
+          final summary = Get.find<TextResultController>().summary.value;
+          if (summary.isNotEmpty) {
+            Get.to(
+              () => const SummaryPlayerView(),
+              binding: SummaryPlayerBinding(),
+            );
+            // Pass the summary text to the player controller
+            Get.find<SummaryPlayerController>().setSummaryText(summary);
+          } else {
+            Get.snackbar('Warning', 'Summary is not ready yet.');
+          }
+        } else if (action == _ResultMenuAction.editSummary) {
+          Get.find<TextResultController>().toggleEditMode();
+        } else if (action == _ResultMenuAction.exportPdf) {
+          Get.find<TextResultController>().exportToPdf();
         }
       },
       itemBuilder: (BuildContext context) =>
@@ -187,12 +295,6 @@ class _ResultMenuButton extends StatelessWidget {
               action: _ResultMenuAction.exportPdf,
               iconPath: AppAssets.menuExportPdf,
               label: 'Export PDF',
-            ),
-            _ResultMenuItem(
-              action: _ResultMenuAction.deleteRecord,
-              iconPath: AppAssets.menuDelete,
-              label: 'Delete Record',
-              isDestructive: true,
             ),
           ],
       child: Container(
@@ -292,8 +394,12 @@ class _TranslationSheetState extends State<_TranslationSheet> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: CustomButton(
               borderRadius: 15,
-              label: 'Summarize',
+              label: 'Translate Summary',
               onPressed: () {
+                final language = _languages[selectedIndex];
+                Get.find<TextResultController>().translateSummary(
+                  language.name,
+                );
                 Navigator.pop(context);
               },
             ),
@@ -435,6 +541,8 @@ class _SummaryHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String todayDate = DateFormat('MMMM d, yyyy').format(DateTime.now());
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -455,8 +563,8 @@ class _SummaryHeaderCard extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                CustomText(
+              children: [
+                const CustomText(
                   'Meeting Summary',
                   style: TextStyle(
                     fontSize: 18,
@@ -464,10 +572,10 @@ class _SummaryHeaderCard extends StatelessWidget {
                     color: AppColors.black,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 CustomText(
-                  'October 24, 2023 · 45 min',
-                  style: TextStyle(
+                  '$todayDate · AI Processed',
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
                     color: Color(0xFF6B7280),

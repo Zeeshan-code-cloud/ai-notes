@@ -44,6 +44,14 @@ dependencies:
   file_picker: ^8.0.0
   speech_to_text: ^7.3.0
   permission_handler: ^12.0.1
+  flutter_dotenv: ^5.1.0
+  google_generative_ai: ^0.4.5
+  intl: ^0.19.0
+  pdf: ^3.11.1
+  path_provider: ^2.1.5
+  flutter_tts: ^4.2.2
+  in_app_purchase: ^3.2.0
+  url_launcher: ^6.3.1
 
 
 
@@ -77,6 +85,8 @@ flutter:
     - assets/settings/
     - assets/home/
     - assets/audio_note/
+    - assets/subscription/
+    - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

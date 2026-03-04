@@ -36,4 +36,9 @@ class AppAssets {
   static const String audioRecord = 'assets/audio_note/record.png';
   static const String audioRepeat = 'assets/audio_note/repeat.svg';
   static const String audioDelete = 'assets/audio_note/delete.svg';
+
+  static const String subTopBanner = 'assets/subscription/subscription_top_banner.png';
+  static const String subUnlimited = 'assets/subscription/unlimited.svg';
+  static const String subPremiumFilter = 'assets/subscription/premium_filter.svg';
+  static const String subEnhanceQuality = 'assets/subscription/enhance_quality.svg';
 }

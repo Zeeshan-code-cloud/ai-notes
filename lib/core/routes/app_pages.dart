@@ -6,6 +6,7 @@ import 'package:ai_meeting_notes/features/paste_text/export.dart';
 import 'package:ai_meeting_notes/features/youtube_notes/export.dart';
 import 'package:ai_meeting_notes/features/audio_note/export.dart';
 import 'package:ai_meeting_notes/features/splash/export.dart';
+import 'package:ai_meeting_notes/features/subscription/export.dart';
 
 import 'app_routes.dart';
 
@@ -45,6 +46,11 @@ class AppPages {
       name: AppRoutes.audioNote,
       page: () => const AudioNoteView(),
       binding: AudioNoteBinding(),
+    ),
+    GetPage<SubscriptionController>(
+      name: AppRoutes.subscription,
+      page: () => const SubscriptionView(),
+      binding: SubscriptionBinding(),
     ),
   ];
 }

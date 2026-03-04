@@ -2,27 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
-import '../../../core/services/open_router_service.dart';
+import '../../../core/services/gemini_service.dart';
 
-enum ChatSender {
-  assistant,
-  user,
-}
+enum ChatSender { assistant, user }
 
 class ChatMessage {
   final ChatSender sender;
   final String text;
   final String time;
 
-  ChatMessage({
-    required this.sender,
-    required this.text,
-    required this.time,
-  });
+  ChatMessage({required this.sender, required this.text, required this.time});
 }
 
 class AiChatController extends BaseController {
-  final OpenRouterService _openRouterService = OpenRouterServiceImpl();
+  final GeminiService _geminiService = GeminiServiceImpl();
   final RxString contextText = ''.obs;
 
   final RxList<ChatMessage> messages = <ChatMessage>[].obs;
@@ -35,16 +28,20 @@ class AiChatController extends BaseController {
   void setInitialContext(String originalText, String summaryText) {
     contextText.value = originalText;
     messages.clear();
-    messages.add(ChatMessage(
-      sender: ChatSender.user,
-      text: originalText,
-      time: _formatTime(TimeOfDay.now()),
-    ));
-    messages.add(ChatMessage(
-      sender: ChatSender.assistant,
-      text: summaryText,
-      time: _formatTime(TimeOfDay.now()),
-    ));
+    messages.add(
+      ChatMessage(
+        sender: ChatSender.user,
+        text: originalText,
+        time: _formatTime(TimeOfDay.now()),
+      ),
+    );
+    messages.add(
+      ChatMessage(
+        sender: ChatSender.assistant,
+        text: summaryText,
+        time: _formatTime(TimeOfDay.now()),
+      ),
+    );
     _scrollToEnd();
   }
 
@@ -64,7 +61,7 @@ class AiChatController extends BaseController {
 
     isLoading.value = true;
     try {
-      final response = await _openRouterService.chat(trimmed, contextText.value);
+      final response = await _geminiService.chat(trimmed, contextText.value);
       final ChatMessage assistantMessage = ChatMessage(
         sender: ChatSender.assistant,
         text: response,
@@ -110,4 +107,3 @@ class AiChatController extends BaseController {
     super.onClose();
   }
 }
-
