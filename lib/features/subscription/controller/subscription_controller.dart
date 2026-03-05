@@ -6,12 +6,13 @@ import '../../../core/base/base_controller.dart';
 class SubscriptionController extends BaseController {
   final InAppPurchase _inAppPurchase = InAppPurchase.instance;
 
-  // Dummy Product IDs - Replace with real ones from App Store Connect / Google Play Console
-  static const String monthlyId = 'plus_monthly_999';
-  static const String yearlyId = 'plus_yearly_4999';
+  // Product IDs
+  static const String monthlyId = 'com.ai.meeting.notes.app.monthly';
+  static const String yearlyId = 'com.ai.meeting.notes.app.yearly';
 
   final RxList<ProductDetails> products = <ProductDetails>[].obs;
   final RxBool isLoading = true.obs;
+  final RxBool isStoreAvailable = true.obs;
   final RxString selectedProductId = monthlyId.obs;
 
   @override
@@ -21,21 +22,44 @@ class SubscriptionController extends BaseController {
   }
 
   Future<void> _initialize() async {
-    final bool available = await _inAppPurchase.isAvailable();
-    if (!available) {
+    isLoading.value = true;
+    try {
+      final bool available = await _inAppPurchase.isAvailable();
+      if (!available) {
+        isStoreAvailable.value = false;
+        isLoading.value = false;
+        return;
+      }
+
+      const Set<String> _kIds = {monthlyId, yearlyId};
+      final ProductDetailsResponse response = await _inAppPurchase
+          .queryProductDetails(_kIds);
+
+      if (response.error != null || response.productDetails.isEmpty) {
+        isStoreAvailable.value = false;
+      } else {
+        products.value = response.productDetails;
+        isStoreAvailable.value = true;
+        // Default to first product if available
+        if (products.isNotEmpty) {
+          selectedProductId.value = products.first.id;
+        }
+      }
+    } catch (e) {
+      isStoreAvailable.value = false;
+      print('Error initializing IAP: $e');
+    } finally {
       isLoading.value = false;
-      return;
     }
+  }
 
-    const Set<String> _kIds = {monthlyId, yearlyId};
-    final ProductDetailsResponse response = await _inAppPurchase.queryProductDetails(_kIds);
+  ProductDetails? getProduct(String id) {
+    return products.firstWhereOrNull((p) => p.id == id);
+  }
 
-    if (response.notFoundIDs.isNotEmpty) {
-      // Handle not found IDs
-    }
-
-    products.value = response.productDetails;
-    isLoading.value = false;
+  String getPrice(String id, String fallback) {
+    final product = getProduct(id);
+    return product?.price ?? fallback;
   }
 
   void selectProduct(String productId) {
@@ -43,11 +67,13 @@ class SubscriptionController extends BaseController {
   }
 
   Future<void> subscribe() async {
-    final ProductDetails? product = products.firstWhereOrNull((p) => p.id == selectedProductId.value);
+    final ProductDetails? product = products.firstWhereOrNull(
+      (p) => p.id == selectedProductId.value,
+    );
     if (product == null) return;
 
     final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
-    
+
     // For non-consumable (subscriptions), use buyNonConsumable
     await _inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
   }

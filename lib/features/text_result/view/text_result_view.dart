@@ -10,12 +10,23 @@ import '../../summary_player/export.dart';
 
 class TextResultView extends GetView<TextResultController> {
   final String originalText;
+  final String? initialSummary;
+  final String? initialTitle;
 
-  const TextResultView({super.key, required this.originalText});
+  const TextResultView({
+    super.key,
+    required this.originalText,
+    this.initialSummary,
+    this.initialTitle,
+  });
 
   @override
   Widget build(BuildContext context) {
-    controller.setTranscript(originalText);
+    controller.setInitialData(
+      transcript: originalText,
+      summary: initialSummary,
+      title: initialTitle,
+    );
 
     return DefaultTabController(
       length: 2,

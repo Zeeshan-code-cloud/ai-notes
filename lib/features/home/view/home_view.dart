@@ -79,27 +79,30 @@ class HomeView extends GetView<HomeController> {
             ),
           ],
         ),
-        Container(
-          width: 36,
-          height: 36,
-          padding: EdgeInsets.all(06),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.white),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+        GestureDetector(
+          onTap: () => Get.toNamed(AppRoutes.subscription),
+          child: Container(
+            width: 36,
+            height: 36,
+            padding: EdgeInsets.all(06),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.white),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                AppAssets.homePremiumIcon,
+                width: 18,
+                height: 18,
               ),
-            ],
-          ),
-          child: Center(
-            child: SvgPicture.asset(
-              AppAssets.homePremiumIcon,
-              width: 18,
-              height: 18,
             ),
           ),
         ),
@@ -111,55 +114,58 @@ class HomeView extends GetView<HomeController> {
 class _PremiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: <Color>[Color(0xFF7B61FF), Color(0xFFF973D1)],
+    return GestureDetector(
+      onTap: () => Get.toNamed(AppRoutes.subscription),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: <Color>[Color(0xFF7B61FF), Color(0xFFF973D1)],
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  CustomText(
-                    'Premium Plan',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    CustomText(
+                      'Premium Plan',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 6),
-                  CustomText(
-                    'Unlock your Meetings & get all\npremium Features',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
+                    SizedBox(height: 6),
+                    CustomText(
+                      'Unlock your Meetings & get all\npremium Features',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12),
-                ],
+                    SizedBox(height: 12),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Image.asset(
-            AppAssets.homePremiumBanner,
-            width: 150,
-            height: 150,
-            fit: BoxFit.contain,
-          ),
-        ],
+            const SizedBox(width: 12),
+            Image.asset(
+              AppAssets.homePremiumBanner,
+              width: 150,
+              height: 150,
+              fit: BoxFit.contain,
+            ),
+          ],
+        ),
       ),
     );
   }

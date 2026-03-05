@@ -194,8 +194,31 @@ class _SupportTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<SettingsController>();
+
     return InkWell(
-      onTap: () {},
+      onTap: () {
+        switch (data.title) {
+          case 'Help Center':
+            controller.openUrl('https://support.google.com');
+            break;
+          case 'Privacy Policy':
+            controller.openUrl('https://policies.google.com/privacy');
+            break;
+          case 'Terms of Services':
+            controller.openUrl('https://policies.google.com/terms');
+            break;
+          case 'Rate Us':
+            controller.rateUs();
+            break;
+          case 'Share App':
+            controller.shareApp();
+            break;
+          case 'More App':
+            controller.moreApps();
+            break;
+        }
+      },
       child: Padding(
         padding: EdgeInsets.only(
           left: 16,

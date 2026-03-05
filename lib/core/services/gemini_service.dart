@@ -6,12 +6,10 @@ import 'package:http/http.dart' as http;
 
 abstract class GeminiService {
   Future<String> summarize(String text);
-
   Future<String> chat(String prompt, String context);
-
   Future<String> translate(String text, String targetLanguage);
-
   Future<String> transcribeAudio(String filePath);
+  Future<String> generateTitle(String summary);
 }
 
 class GeminiServiceImpl implements GeminiService {
@@ -137,6 +135,20 @@ $prompt
         .timeout(const Duration(seconds: 60));
 
     return _parseResponse(response, "Failed to transcribe audio");
+  }
+
+  @override
+  Future<String> generateTitle(String summary) async {
+    final prompt =
+        """
+Extract a concise title (2-4 words only) representing the main topic from the following summary. 
+Return ONLY the title, no other text or punctuation.
+
+Summary:
+$summary
+""";
+
+    return _generateContent(prompt, temperature: 0.1);
   }
 
   // =========================

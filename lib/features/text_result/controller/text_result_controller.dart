@@ -8,10 +8,16 @@ import '../../../core/base/base_controller.dart';
 import '../../../core/services/gemini_service.dart';
 import '../../ai_chat/export.dart';
 
+import '../../history/models/meeting_history_model.dart';
+import '../../history/repository/history_repository.dart';
+
 class TextResultController extends BaseController {
   final GeminiService _geminiService = GeminiServiceImpl();
+  final HistoryRepository _historyRepository = HistoryRepositoryImpl();
+
   final RxString transcript = ''.obs;
   final RxString summary = ''.obs;
+  final RxString title = ''.obs;
   final RxBool isSummarizing = false.obs;
   final RxBool isTranslating = false.obs;
   final RxInt selectedTab = 0.obs;
@@ -23,6 +29,21 @@ class TextResultController extends BaseController {
     transcript.value = value;
   }
 
+  void setInitialData({
+    required String transcript,
+    String? summary,
+    String? title,
+  }) {
+    this.transcript.value = transcript;
+    if (summary != null) {
+      this.summary.value = summary;
+      summaryEditController.text = summary;
+    }
+    if (title != null) {
+      this.title.value = title;
+    }
+  }
+
   Future<void> generateSummary() async {
     if (summary.value.isNotEmpty || isSummarizing.value) return;
 
@@ -30,11 +51,32 @@ class TextResultController extends BaseController {
     try {
       summary.value = await _geminiService.summarize(transcript.value);
       summaryEditController.text = summary.value;
+
+      // Auto-generate title and save to history
+      title.value = await _geminiService.generateTitle(summary.value);
+      _saveToHistory();
     } catch (e) {
       print('Failed to summarize: $e');
       Get.snackbar('Error', 'Failed to generate summary: $e');
     } finally {
       isSummarizing.value = false;
+    }
+  }
+
+  Future<void> _saveToHistory() async {
+    try {
+      final historyItem = MeetingHistoryModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        title: title.value,
+        summary: summary.value,
+        fullTranscript: transcript.value,
+        createdAt: DateTime.now(),
+        type: MeetingType.generated, // Default, can be refined based on source
+        iconType: 'mic', // Default icon
+      );
+      await _historyRepository.saveHistory(historyItem);
+    } catch (e) {
+      print('Failed to save history: $e');
     }
   }
 
