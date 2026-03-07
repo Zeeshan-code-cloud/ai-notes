@@ -41,10 +41,41 @@ class AiChatView extends GetView<AiChatController> {
               const SizedBox(height: 12),
               Expanded(
                 child: Padding(
-                  padding: AppUtils.screenPadding(context)
-                      .copyWith(top: 0, bottom: 16),
-                  child: Obx(
-                    () => Stack(
+                  padding: AppUtils.screenPadding(
+                    context,
+                  ).copyWith(top: 0, bottom: 16),
+                  child: Obx(() {
+                    if (controller.messages.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 40),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.chat_bubble_outline_rounded,
+                                size: 80,
+                                color: const Color(
+                                  0xFF8B5CF6,
+                                ).withValues(alpha: 0.2),
+                              ),
+                              const SizedBox(height: 24),
+                              const CustomText(
+                                'You can paste your meeting notes here and ask the AI assistant for suggestions.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF6B7280),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    return Stack(
                       children: [
                         ListView.builder(
                           controller: controller.scrollController,
@@ -55,7 +86,8 @@ class AiChatView extends GetView<AiChatController> {
                                 controller.messages[index];
                             final bool isAssistant =
                                 message.sender == ChatSender.assistant;
-                            final bool showHeader = isAssistant &&
+                            final bool showHeader =
+                                isAssistant &&
                                 (index == 0 ||
                                     controller.messages[index - 1].sender !=
                                         ChatSender.assistant);
@@ -75,7 +107,9 @@ class AiChatView extends GetView<AiChatController> {
                             child: Center(
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 8),
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withOpacity(0.9),
                                   borderRadius: BorderRadius.circular(20),
@@ -83,7 +117,7 @@ class AiChatView extends GetView<AiChatController> {
                                     BoxShadow(
                                       color: Colors.black.withOpacity(0.05),
                                       blurRadius: 10,
-                                    )
+                                    ),
                                   ],
                                 ),
                                 child: Row(
@@ -94,15 +128,19 @@ class AiChatView extends GetView<AiChatController> {
                                       height: 12,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(
-                                            Color(0xFF7B61FF)),
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              Color(0xFF7B61FF),
+                                            ),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     const CustomText(
                                       'AI is typing...',
                                       style: TextStyle(
-                                          fontSize: 12, color: Color(0xFF7B61FF)),
+                                        fontSize: 12,
+                                        color: Color(0xFF7B61FF),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -110,8 +148,8 @@ class AiChatView extends GetView<AiChatController> {
                             ),
                           ),
                       ],
-                    ),
-                  ),
+                    );
+                  }),
                 ),
               ),
               _ChatInput(controller: controller),
@@ -145,10 +183,12 @@ class _ChatBubble extends StatelessWidget {
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(20),
           topRight: const Radius.circular(20),
-          bottomLeft:
-              isAssistant ? const Radius.circular(0) : const Radius.circular(20),
-          bottomRight:
-              isAssistant ? const Radius.circular(20) : const Radius.circular(0),
+          bottomLeft: isAssistant
+              ? const Radius.circular(0)
+              : const Radius.circular(20),
+          bottomRight: isAssistant
+              ? const Radius.circular(20)
+              : const Radius.circular(0),
         ),
         boxShadow: isAssistant
             ? [
@@ -162,89 +202,84 @@ class _ChatBubble extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
-        crossAxisAlignment:
-            isAssistant ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        crossAxisAlignment: isAssistant
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
           CustomText(
             message.text,
-            textAlign: TextAlign.left,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: isAssistant ? Colors.black : Colors.white,
+              color: isAssistant ? const Color(0xFF4B5563) : Colors.white,
+              height: 1.5,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           CustomText(
             message.time,
-            textAlign: TextAlign.right,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 10,
               fontWeight: FontWeight.w400,
               color: isAssistant
                   ? const Color(0xFF9CA3AF)
-                  : Colors.white.withValues(alpha: 0.8),
+                  : Colors.white.withOpacity(0.7),
             ),
           ),
         ],
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment:
-            isAssistant ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-        children: [
-          if (showHeader)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  _Avatar(),
-                  const SizedBox(width: 8),
-                  const CustomText(
-                    'Assistant',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
+    if (showHeader) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [Color(0xFF8B5CF6), Color(0xFFF973D1)],
+                ),
+              ),
+              child: const Icon(
+                Icons.auto_awesome_rounded,
+                color: Colors.white,
+                size: 16,
               ),
             ),
-          Row(
-            mainAxisAlignment:
-                isAssistant ? MainAxisAlignment.start : MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (isAssistant) const SizedBox(width: 40),
-              bubble,
-              if (!isAssistant) const SizedBox(width: 40),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFF7B61FF), Color(0xFFF973D1)],
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const CustomText(
+                  'AI Assistant',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                bubble,
+              ],
+            ),
+          ],
         ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        mainAxisAlignment: isAssistant
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.end,
+        children: [if (isAssistant) const SizedBox(width: 44), bubble],
       ),
     );
   }
@@ -258,55 +293,57 @@ class _ChatInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.transparent,
-      padding: AppUtils.screenPadding(context).copyWith(bottom: 16, top: 0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(32),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Row(
-          children: [
-            Expanded(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F4F6),
+                borderRadius: BorderRadius.circular(24),
+              ),
               child: TextField(
                 controller: controller.inputController,
                 decoration: const InputDecoration(
+                  hintText: 'Type your question...',
                   border: InputBorder.none,
-                  hintText: 'Ask Anything about the meeting',
+                  hintStyle: TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
                 ),
-                style: const TextStyle(
-                  fontFamily: 'Lufga',
-                  fontSize: 14,
-                ),
-                minLines: 1,
-                maxLines: 4,
+                onSubmitted: (_) => controller.sendMessage(),
               ),
             ),
-            const SizedBox(width: 12),
-            GestureDetector(
-              onTap: controller.sendMessage,
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: <Color>[Color(0xFF7B61FF), Color(0xFFF973D1)],
-                  ),
-                ),
-                child: const Icon(
-                  Icons.send,
-                  color: Colors.white,
+          ),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: controller.sendMessage,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [Color(0xFF8B5CF6), Color(0xFFF973D1)],
                 ),
               ),
+              child: const Icon(
+                Icons.send_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../core/export.dart';
 import '../../../domain/export.dart';
 import '../ai_chat/view/ai_chat_view.dart';
+import '../history/controller/history_controller.dart';
 import '../history/view/history_view.dart';
 import '../home/view/home_view.dart';
 import '../settings/view/settings_view.dart';
@@ -28,6 +29,12 @@ class BottomNavController extends BaseController {
 
   void setIndex(int value) {
     index.value = value;
+    if (value == 1) {
+      // If History tab is selected, refresh the history list
+      if (Get.isRegistered<HistoryController>()) {
+        Get.find<HistoryController>().refreshHistory();
+      }
+    }
   }
 
   // getUser() async {

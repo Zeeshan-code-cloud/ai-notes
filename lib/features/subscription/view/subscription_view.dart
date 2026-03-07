@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/subscription_controller.dart';
@@ -16,19 +17,16 @@ class SubscriptionView extends GetView<SubscriptionController> {
           SingleChildScrollView(
             child: Column(
               children: [
-                // Top Banner Image
                 Image.asset(
                   AppAssets.subTopBanner,
                   width: double.infinity,
                   height: MediaQuery.of(context).size.height * 0.4,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                 ),
-
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
                     children: [
-                      const SizedBox(height: 24),
                       const CustomText(
                         'Unlock All Tools',
                         style: TextStyle(
@@ -47,9 +45,7 @@ class SubscriptionView extends GetView<SubscriptionController> {
                           color: Color(0xFF4B5563),
                         ),
                       ),
-                      const SizedBox(height: 32),
-
-                      // Features Row
+                      const SizedBox(height: 16),
                       Row(
                         children: [
                           _FeatureCard(
@@ -71,15 +67,65 @@ class SubscriptionView extends GetView<SubscriptionController> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 16),
+                      Obx(() {
+                        if (controller.isLoading.value) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: Color(0xFF8B5CF6),
+                            ),
+                          );
+                        }
 
-                      // Subscription Options
-                      Obx(
-                        () => Row(
+                        if (!controller.isStoreAvailable.value ||
+                            controller.products.isEmpty) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 40,
+                                vertical: 20,
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.error_outline_rounded,
+                                    size: 48,
+                                    color: const Color(
+                                      0xFF8B5CF6,
+                                    ).withValues(alpha: 0.5),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  const CustomText(
+                                    'Store Unavailable',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const CustomText(
+                                    'Subscription products are currently unavailable. Please try again later.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+
+                        return Row(
                           children: [
                             _SubscriptionOption(
                               title: 'MONTHLY',
-                              price: '\$ 9.99',
+                              price: controller.getPrice(
+                                SubscriptionController.monthlyId,
+                                '\$ 9.99',
+                              ),
                               subtitle: '/month',
                               trial: 'No free trial',
                               isSelected:
@@ -92,7 +138,10 @@ class SubscriptionView extends GetView<SubscriptionController> {
                             const SizedBox(width: 16),
                             _SubscriptionOption(
                               title: 'YEARLY',
-                              price: '\$ 49.99',
+                              price: controller.getPrice(
+                                SubscriptionController.yearlyId,
+                                '\$ 49.99',
+                              ),
                               subtitle: '/ year',
                               trial: '(\$ 4.5 / month)',
                               badge: '-50%',
@@ -104,16 +153,20 @@ class SubscriptionView extends GetView<SubscriptionController> {
                               ),
                             ),
                           ],
+                        );
+                      }),
+
+                      const SizedBox(height: 16),
+                      Obx(
+                        () => CustomButton(
+                          label: 'Subscribe',
+                          borderRadius: 16,
+                          onPressed:
+                              (!controller.isStoreAvailable.value ||
+                                  controller.products.isEmpty)
+                              ? null
+                              : () => controller.subscribe(),
                         ),
-                      ),
-
-                      const SizedBox(height: 32),
-
-                      // Subscribe Button
-                      CustomButton(
-                        label: 'Subscribe',
-                        borderRadius: 16,
-                        onPressed: () => controller.subscribe(),
                       ),
 
                       const SizedBox(height: 16),
@@ -191,7 +244,7 @@ class _FeatureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        height: 110,
+        height: 105,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: color,

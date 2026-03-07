@@ -10,16 +10,42 @@ import '../../summary_player/export.dart';
 
 class TextResultView extends GetView<TextResultController> {
   final String originalText;
+  final String? initialSummary;
+  final String? initialTitle;
 
-  const TextResultView({super.key, required this.originalText});
+  const TextResultView({
+    super.key,
+    required this.originalText,
+    this.initialSummary,
+    this.initialTitle,
+  });
 
   @override
   Widget build(BuildContext context) {
-    controller.setTranscript(originalText);
+    controller.setInitialData(
+      transcript: originalText,
+      summary: initialSummary,
+      title: initialTitle,
+    );
 
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        floatingActionButton: Obx(() {
+          if (controller.isShowingTranslated.value &&
+              controller.selectedTab.value == 1) {
+            return FloatingActionButton.extended(
+              onPressed: controller.toggleLanguage,
+              backgroundColor: const Color(0xFF8B5CF6),
+              icon: const Icon(Icons.language_rounded, color: Colors.white),
+              label: const Text(
+                'Show Original',
+                style: TextStyle(color: Colors.white),
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        }),
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -73,7 +99,8 @@ class TextResultView extends GetView<TextResultController> {
                         ),
                         // Summary Tab
                         Obx(() {
-                          if (controller.isSummarizing.value) {
+                          if (controller.isSummarizing.value ||
+                              controller.isTranslating.value) {
                             return const Center(
                               child: CircularProgressIndicator(
                                 color: Color(0xFF8B5CF6),

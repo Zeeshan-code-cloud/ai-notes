@@ -8,12 +8,20 @@ import '../../../core/base/base_controller.dart';
 import '../../../core/services/gemini_service.dart';
 import '../../ai_chat/export.dart';
 
+import '../../history/models/meeting_history_model.dart';
+import '../../history/repository/history_repository.dart';
+
 class TextResultController extends BaseController {
   final GeminiService _geminiService = GeminiServiceImpl();
+  final HistoryRepository _historyRepository = HistoryRepositoryImpl();
+
   final RxString transcript = ''.obs;
   final RxString summary = ''.obs;
+  final RxString originalSummary = ''.obs;
+  final RxString title = ''.obs;
   final RxBool isSummarizing = false.obs;
   final RxBool isTranslating = false.obs;
+  final RxBool isShowingTranslated = false.obs;
   final RxInt selectedTab = 0.obs;
   final RxBool isEditing = false.obs;
 
@@ -23,13 +31,34 @@ class TextResultController extends BaseController {
     transcript.value = value;
   }
 
+  void setInitialData({
+    required String transcript,
+    String? summary,
+    String? title,
+  }) {
+    this.transcript.value = transcript;
+    if (summary != null) {
+      this.summary.value = summary;
+      this.originalSummary.value = summary;
+      summaryEditController.text = summary;
+    }
+    if (title != null) {
+      this.title.value = title;
+    }
+  }
+
   Future<void> generateSummary() async {
     if (summary.value.isNotEmpty || isSummarizing.value) return;
 
     isSummarizing.value = true;
     try {
       summary.value = await _geminiService.summarize(transcript.value);
+      originalSummary.value = summary.value;
       summaryEditController.text = summary.value;
+
+      // Auto-generate title and save to history
+      title.value = await _geminiService.generateTitle(summary.value);
+      _saveToHistory();
     } catch (e) {
       print('Failed to summarize: $e');
       Get.snackbar('Error', 'Failed to generate summary: $e');
@@ -38,9 +67,29 @@ class TextResultController extends BaseController {
     }
   }
 
+  Future<void> _saveToHistory() async {
+    try {
+      final historyItem = MeetingHistoryModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        title: title.value,
+        summary: summary.value,
+        fullTranscript: transcript.value,
+        createdAt: DateTime.now(),
+        type: MeetingType.generated, // Default, can be refined based on source
+        iconType: 'mic', // Default icon
+      );
+      await _historyRepository.saveHistory(historyItem);
+    } catch (e) {
+      print('Failed to save history: $e');
+    }
+  }
+
   void toggleEditMode() {
     if (isEditing.value) {
       summary.value = summaryEditController.text;
+      if (!isShowingTranslated.value) {
+        originalSummary.value = summary.value;
+      }
     } else {
       summaryEditController.text = summary.value;
     }
@@ -96,15 +145,25 @@ class TextResultController extends BaseController {
     isTranslating.value = true;
     try {
       final translatedText = await _geminiService.translate(
-        summary.value,
+        originalSummary.value,
         language,
       );
       summary.value = translatedText;
+      summaryEditController.text = summary.value;
+      isShowingTranslated.value = true;
     } catch (e) {
       print('Failed to translate: $e');
       Get.snackbar('Error', 'Failed to translate summary: $e');
     } finally {
       isTranslating.value = false;
+    }
+  }
+
+  void toggleLanguage() {
+    if (isShowingTranslated.value) {
+      summary.value = originalSummary.value;
+      summaryEditController.text = summary.value;
+      isShowingTranslated.value = false;
     }
   }
 

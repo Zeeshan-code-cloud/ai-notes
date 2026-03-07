@@ -5,8 +5,7 @@ import 'package:http/http.dart' as http;
 import 'youtube_transcript_service.dart';
 
 class YoutubeTranscriptServiceImpl implements YoutubeTranscriptService {
-  static const String _baseUrl =
-      'https://www.youtube-transcript.io/api/transcripts';
+  static const String _baseUrl = 'https://www.youtube-transcript.io/api/transcripts';
   static const String _apiToken = '699c240b693eb44b708f9696';
 
   @override

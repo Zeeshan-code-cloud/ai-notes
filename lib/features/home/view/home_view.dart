@@ -55,29 +55,15 @@ class HomeView extends GetView<HomeController> {
   Widget _buildHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            CustomText(
-              'Good Morning',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                color: Color(0xFF6B7280),
-              ),
-            ),
-            SizedBox(height: 4),
-            CustomText(
-              'Jenny Wilson',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: Colors.black,
-              ),
-            ),
-          ],
+        CustomText(
+          'Good Morning',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.black,
+          ),
         ),
         GestureDetector(
           onTap: () => Get.toNamed(AppRoutes.subscription),
@@ -114,55 +100,58 @@ class HomeView extends GetView<HomeController> {
 class _PremiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: <Color>[Color(0xFF7B61FF), Color(0xFFF973D1)],
+    return GestureDetector(
+      onTap: () => Get.toNamed(AppRoutes.subscription),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: <Color>[Color(0xFF7B61FF), Color(0xFFF973D1)],
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  CustomText(
-                    'Premium Plan',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    CustomText(
+                      'Premium Plan',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 6),
-                  CustomText(
-                    'Unlock your Meetings & get all\npremium Features',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
+                    SizedBox(height: 6),
+                    CustomText(
+                      'Unlock your Meetings & get all\npremium Features',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12),
-                ],
+                    SizedBox(height: 12),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Image.asset(
-            AppAssets.homePremiumBanner,
-            width: 150,
-            height: 150,
-            fit: BoxFit.contain,
-          ),
-        ],
+            const SizedBox(width: 12),
+            Image.asset(
+              AppAssets.homePremiumBanner,
+              width: 150,
+              height: 150,
+              fit: BoxFit.contain,
+            ),
+          ],
+        ),
       ),
     );
   }

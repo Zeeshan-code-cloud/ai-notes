@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../utils/export.dart';
@@ -135,7 +134,6 @@ class _SupportList extends StatelessWidget {
         title: 'Privacy Policy',
         iconPath: AppAssets.settingsPrivacyPolicy,
         backgroundColor: const Color(0xFFEDEBFF),
-
       ),
       _SupportItemData(
         title: 'Terms of Services',
@@ -196,15 +194,30 @@ class _SupportTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<SettingsController>();
+
     return InkWell(
       onTap: () {
-           if (data.title == 'Privacy Policy') {
-            _openUrl('https://idyllic-tulumba-dc94f3.netlify.app/privacy');
-          } else if (data.title == 'Terms of Services') {
-            _openUrl('https://idyllic-tulumba-dc94f3.netlify.app/term');
-          } else if (data.title == 'Help Center') {
-            _openUrl('https://idyllic-tulumba-dc94f3.netlify.app/contact');
-          }
+        switch (data.title) {
+          case 'Help Center':
+            controller.openUrl('https://support.google.com');
+            break;
+          case 'Privacy Policy':
+            controller.openUrl('https://policies.google.com/privacy');
+            break;
+          case 'Terms of Services':
+            controller.openUrl('https://policies.google.com/terms');
+            break;
+          case 'Rate Us':
+            controller.rateUs();
+            break;
+          case 'Share App':
+            controller.shareApp();
+            break;
+          case 'More App':
+            controller.moreApps();
+            break;
+        }
       },
       child: Padding(
         padding: EdgeInsets.only(
@@ -255,11 +268,5 @@ class _SupportTile extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-Future<void> _openUrl(String url) async {
-  final Uri uri = Uri.parse(url);
-  if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-    throw Exception('Could not launch $url');
   }
 }
