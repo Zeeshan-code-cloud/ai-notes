@@ -17,9 +17,11 @@ class TextResultController extends BaseController {
 
   final RxString transcript = ''.obs;
   final RxString summary = ''.obs;
+  final RxString originalSummary = ''.obs;
   final RxString title = ''.obs;
   final RxBool isSummarizing = false.obs;
   final RxBool isTranslating = false.obs;
+  final RxBool isShowingTranslated = false.obs;
   final RxInt selectedTab = 0.obs;
   final RxBool isEditing = false.obs;
 
@@ -37,6 +39,7 @@ class TextResultController extends BaseController {
     this.transcript.value = transcript;
     if (summary != null) {
       this.summary.value = summary;
+      this.originalSummary.value = summary;
       summaryEditController.text = summary;
     }
     if (title != null) {
@@ -50,6 +53,7 @@ class TextResultController extends BaseController {
     isSummarizing.value = true;
     try {
       summary.value = await _geminiService.summarize(transcript.value);
+      originalSummary.value = summary.value;
       summaryEditController.text = summary.value;
 
       // Auto-generate title and save to history
@@ -83,6 +87,9 @@ class TextResultController extends BaseController {
   void toggleEditMode() {
     if (isEditing.value) {
       summary.value = summaryEditController.text;
+      if (!isShowingTranslated.value) {
+        originalSummary.value = summary.value;
+      }
     } else {
       summaryEditController.text = summary.value;
     }
@@ -138,15 +145,25 @@ class TextResultController extends BaseController {
     isTranslating.value = true;
     try {
       final translatedText = await _geminiService.translate(
-        summary.value,
+        originalSummary.value,
         language,
       );
       summary.value = translatedText;
+      summaryEditController.text = summary.value;
+      isShowingTranslated.value = true;
     } catch (e) {
       print('Failed to translate: $e');
       Get.snackbar('Error', 'Failed to translate summary: $e');
     } finally {
       isTranslating.value = false;
+    }
+  }
+
+  void toggleLanguage() {
+    if (isShowingTranslated.value) {
+      summary.value = originalSummary.value;
+      summaryEditController.text = summary.value;
+      isShowingTranslated.value = false;
     }
   }
 
