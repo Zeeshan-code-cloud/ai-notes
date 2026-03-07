@@ -1,4 +1,4 @@
-package com.ai.meeting.notes
+package com.ai.meeting.notes.app
 
 import io.flutter.embedding.android.FlutterActivity
 

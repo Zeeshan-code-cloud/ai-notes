@@ -79,27 +79,30 @@ class HomeView extends GetView<HomeController> {
             ),
           ],
         ),
-        Container(
-          width: 36,
-          height: 36,
-          padding: EdgeInsets.all(06),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.white),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+        GestureDetector(
+          onTap: () => Get.toNamed(AppRoutes.subscription),
+          child: Container(
+            width: 36,
+            height: 36,
+            padding: EdgeInsets.all(06),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.white),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                AppAssets.homePremiumIcon,
+                width: 18,
+                height: 18,
               ),
-            ],
-          ),
-          child: Center(
-            child: SvgPicture.asset(
-              AppAssets.homePremiumIcon,
-              width: 18,
-              height: 18,
             ),
           ),
         ),
