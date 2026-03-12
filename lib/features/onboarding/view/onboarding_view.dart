@@ -25,7 +25,7 @@ class OnboardingView extends GetView<OnboardingController> {
         child: SafeArea(
           child: Column(
             children: [
-              _buildTopBar(),
+              _buildTopBar(context),
               const SizedBox(height: 16),
               Expanded(
                 flex: 1,
@@ -91,17 +91,22 @@ class OnboardingView extends GetView<OnboardingController> {
     );
   }
 
-  Widget _buildTopBar() {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: GestureDetector(
-        onTap: controller.skip,
-        child: const CustomText(
-          'Skip',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
+  Widget _buildTopBar(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: MediaQuery.of(context).size.height * 0.015,
+      ),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: GestureDetector(
+          onTap: controller.skip,
+          child: const CustomText(
+            'Skip',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
           ),
         ),
       ),

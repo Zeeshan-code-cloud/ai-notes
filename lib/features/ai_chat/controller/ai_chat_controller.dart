@@ -76,6 +76,38 @@ class AiChatController extends BaseController {
     }
   }
 
+  Future<void> summarizeText() async {
+    final String trimmed = inputController.text.trim();
+    if (trimmed.isEmpty || isLoading.value) return;
+
+    final ChatMessage userMessage = ChatMessage(
+      sender: ChatSender.user,
+      text: trimmed,
+      time: _formatTime(TimeOfDay.now()),
+    );
+
+    messages.add(userMessage);
+    inputController.clear();
+    _scrollToEnd();
+
+    isLoading.value = true;
+    try {
+      final response = await _geminiService.summarize(trimmed);
+      contextText.value = trimmed; // Update context for subsequent chat
+      final ChatMessage assistantMessage = ChatMessage(
+        sender: ChatSender.assistant,
+        text: response,
+        time: _formatTime(TimeOfDay.now()),
+      );
+      messages.add(assistantMessage);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to summarize: $e');
+    } finally {
+      isLoading.value = false;
+      _scrollToEnd();
+    }
+  }
+
   String _formatTime(TimeOfDay timeOfDay) {
     final int hour = timeOfDay.hourOfPeriod == 0 ? 12 : timeOfDay.hourOfPeriod;
     final String minute = timeOfDay.minute.toString().padLeft(2, '0');

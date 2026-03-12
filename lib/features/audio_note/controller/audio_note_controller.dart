@@ -37,61 +37,93 @@ class AudioNoteController extends BaseController {
     state.value = AudioNoteState.idle;
   }
   Future<bool> requestMicPermission() async {
-    final results = await [
-      Permission.microphone,
-      Permission.speech,
-    ].request();
 
-    if (results[Permission.microphone]!.isGranted &&
-        results[Permission.speech]!.isGranted) {
+    PermissionStatus micStatus = await Permission.microphone.status;
+    PermissionStatus speechStatus =
+    GetPlatform.isIOS ? await Permission.speech.status : PermissionStatus.granted;
+
+    // Already granted
+    if (micStatus.isGranted && speechStatus.isGranted) {
       return true;
     }
 
-    // Always offer to try again in-app
-    return await _showRetryDialog(
-      isPermanentlyDenied: results[Permission.microphone]!.isPermanentlyDenied ||
-          results[Permission.speech]!.isPermanentlyDenied,
-    );
-  }
+    // Request permissions
+    final results = await [
+      Permission.microphone,
+      if (GetPlatform.isIOS) Permission.speech,
+    ].request();
 
+    micStatus = results[Permission.microphone] ?? micStatus;
+    speechStatus =
+    GetPlatform.isIOS ? (results[Permission.speech] ?? speechStatus) : PermissionStatus.granted;
+
+    if (micStatus.isGranted && speechStatus.isGranted) {
+      return true;
+    }
+
+    // Permanently denied → open settings
+    if (micStatus.isPermanentlyDenied ||
+        (GetPlatform.isIOS && speechStatus.isPermanentlyDenied)) {
+
+      Get.dialog(
+        AlertDialog(
+          title: const Text("Permission Required"),
+          content: const Text(
+              "Microphone and Speech permissions are required. Please enable them from app settings."),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () {
+                openAppSettings();
+                Get.back();
+              },
+              child: const Text("Open Settings"),
+            ),
+          ],
+        ),
+      );
+
+      return false;
+    }
+
+    // Normal deny
+    return false;
+  }
   Future<bool> _showRetryDialog({required bool isPermanentlyDenied}) async {
     final result = await Get.dialog<bool>(
       AlertDialog(
         title: const Text('Permission Required'),
         content: Text(isPermanentlyDenied
-            ? 'Microphone and Speech permissions are required. If the system prompt does not appear, please ensure they are enabled in your device settings.'
-            : 'Microphone and Speech recognition permissions are needed to record and transcribe your voice.'),
+            ? 'Microphone${GetPlatform.isIOS ? " and Speech" : ""} permissions are required. Please ensure they are enabled in your device settings.'
+            : 'Microphone permission is needed to record and transcribe your voice.'),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
             child: const Text('Cancel'),
           ),
-          TextButton(
-            onPressed: () => Get.back(result: true),
-            child: const Text('Grant Permission'),
-          ),
+          if (isPermanentlyDenied)
+            TextButton(
+              onPressed: () {
+                openAppSettings();
+                Get.back(result: false);
+              },
+              child: const Text('Open Settings'),
+            )
+          else
+            TextButton(
+              onPressed: () => Get.back(result: true),
+              child: const Text('Grant Permission'),
+            ),
         ],
       ),
     );
 
     if (result == true) {
-      // Re-request. If it's permanently denied, this will return immediately.
-      // But we stay in the app and don't force a settings open.
-      final newResults = await [
-        Permission.microphone,
-        Permission.speech,
-      ].request();
-
-      if (newResults[Permission.microphone]!.isGranted &&
-          newResults[Permission.speech]!.isGranted) {
-        return true;
-      }
-      
-      // If still not granted, show the dialog again (with updated message)
-      return await _showRetryDialog(
-        isPermanentlyDenied: newResults[Permission.microphone]!.isPermanentlyDenied ||
-            newResults[Permission.speech]!.isPermanentlyDenied,
-      );
+      // Re-request (this will only happen if NOT permanently denied)
+      return await requestMicPermission();
     }
     return false;
   }

@@ -29,7 +29,7 @@ class HomeView extends GetView<HomeController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(),
+                _buildHeader(controller),
                 const SizedBox(height: 24),
                 _PremiumCard(),
                 const SizedBox(height: 24),
@@ -52,13 +52,13 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(HomeController controller) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         CustomText(
-          'Good Morning',
+          controller.getGreeting(),
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -70,7 +70,7 @@ class HomeView extends GetView<HomeController> {
           child: Container(
             width: 36,
             height: 36,
-            padding: EdgeInsets.all(06),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(18),
@@ -94,8 +94,7 @@ class HomeView extends GetView<HomeController> {
         ),
       ],
     );
-  }
-}
+  }}
 
 class _PremiumCard extends StatelessWidget {
   @override

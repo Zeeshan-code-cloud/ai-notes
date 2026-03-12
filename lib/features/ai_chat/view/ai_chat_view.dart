@@ -61,7 +61,7 @@ class AiChatView extends GetView<AiChatController> {
                               ),
                               const SizedBox(height: 24),
                               const CustomText(
-                                'You can paste your meeting notes here and ask the AI assistant for suggestions.',
+                                'Paste your meeting notes here and tap the sparkles to summarize, or ask the AI assistant questions.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 16,
@@ -136,7 +136,7 @@ class AiChatView extends GetView<AiChatController> {
                                     ),
                                     const SizedBox(width: 8),
                                     const CustomText(
-                                      'AI is typing...',
+                                      'AI is thinking...',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF7B61FF),
@@ -313,14 +313,29 @@ class _ChatInput extends StatelessWidget {
                 color: const Color(0xFFF3F4F6),
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: TextField(
-                controller: controller.inputController,
-                decoration: const InputDecoration(
-                  hintText: 'Type your question...',
-                  border: InputBorder.none,
-                  hintStyle: TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
-                ),
-                onSubmitted: (_) => controller.sendMessage(),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: controller.inputController,
+                      maxLines: null,
+                      decoration: const InputDecoration(
+                        hintText: 'Notes or question...',
+                        border: InputBorder.none,
+                        hintStyle: TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => controller.summarizeText(),
+                    icon: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Color(0xFF8B5CF6),
+                      size: 20,
+                    ),
+                    tooltip: 'Summarize',
+                  ),
+                ],
               ),
             ),
           ),
