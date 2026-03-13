@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/gemini_service.dart';
+import '../../history/models/meeting_history_model.dart';
 import '../../text_result/export.dart';
 
 class UploadFileController extends BaseController {
@@ -38,7 +39,10 @@ class UploadFileController extends BaseController {
       final transcription = await _geminiService.transcribeAudio(selectedFilePath.value!);
       
       Get.to(
-        () => TextResultView(originalText: transcription),
+        () => TextResultView(
+          originalText: transcription,
+          type: MeetingType.upload,
+        ),
         binding: TextResultBinding(),
       );
     } catch (e) {

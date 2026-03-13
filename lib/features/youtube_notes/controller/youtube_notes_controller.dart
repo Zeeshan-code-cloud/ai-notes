@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/export.dart';
+import '../../history/models/meeting_history_model.dart';
 import '../../text_result/export.dart';
 
 class YoutubeNotesController extends BaseController {
@@ -43,7 +44,10 @@ class YoutubeNotesController extends BaseController {
       );
       transcriptText.value = transcript;
       Get.to(
-        () => TextResultView(originalText: transcriptText.value),
+        () => TextResultView(
+          originalText: transcriptText.value,
+          type: MeetingType.generated,
+        ),
         binding: TextResultBinding(),
       );
     } catch (_) {

@@ -7,18 +7,31 @@ import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/text_result_controller.dart';
 import '../../summary_player/export.dart';
+import '../../history/models/meeting_history_model.dart';
+import '../../bottom_nav/bottom_nav_view.dart';
+import '../../bottom_nav/bottom_nav_bindings.dart';
 
 class TextResultView extends GetView<TextResultController> {
   final String originalText;
   final String? initialSummary;
   final String? initialTitle;
+  final MeetingType type;
 
   const TextResultView({
     super.key,
     required this.originalText,
     this.initialSummary,
     this.initialTitle,
+    this.type = MeetingType.generated,
   });
+
+  void _handleBack() {
+    if (controller.summary.value.isNotEmpty) {
+      Get.offAll(() => const BottomNavView(), binding: BottomNavBindings());
+    } else {
+      Get.back();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,46 +39,54 @@ class TextResultView extends GetView<TextResultController> {
       transcript: originalText,
       summary: initialSummary,
       title: initialTitle,
+      type: type,
     );
 
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
-        floatingActionButton: Obx(() {
-          if (controller.isShowingTranslated.value &&
-              controller.selectedTab.value == 1) {
-            return FloatingActionButton.extended(
-              onPressed: controller.toggleLanguage,
-              backgroundColor: const Color(0xFF8B5CF6),
-              icon: const Icon(Icons.language_rounded, color: Colors.white),
-              label: const Text(
-                'Show Original',
-                style: TextStyle(color: Colors.white),
+      child: PopScope(
+        canPop: false,
+        onPopInvoked: (bool didPop) {
+          if (didPop) return;
+          _handleBack();
+        },
+        child: Scaffold(
+          floatingActionButton: Obx(() {
+            if (controller.isShowingTranslated.value &&
+                controller.selectedTab.value == 1) {
+              return FloatingActionButton.extended(
+                onPressed: controller.toggleLanguage,
+                backgroundColor: const Color(0xFF8B5CF6),
+                icon: const Icon(Icons.language_rounded, color: Colors.white),
+                label: const Text(
+                  'Show Original',
+                  style: TextStyle(color: Colors.white),
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          }),
+          body: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0xFFE6DFFF), Color(0xFFF7D9F5)],
               ),
-            );
-          }
-          return const SizedBox.shrink();
-        }),
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[Color(0xFFE6DFFF), Color(0xFFF7D9F5)],
             ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: AppUtils.screenPadding(context).copyWith(top: 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomAppBar(
-                    title: 'Meeting Summary',
-                    trailing: _ResultMenuButton(),
-                  ),
+            child: SafeArea(
+              child: Padding(
+                padding: AppUtils.screenPadding(context).copyWith(top: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomAppBar(
+                      title: 'Meeting Summary',
+                      onBack: _handleBack,
+                      trailing: _ResultMenuButton(),
+                    ),
                   const SizedBox(height: 16),
                   TabBar(
                     dividerColor: Colors.transparent,
@@ -143,7 +164,7 @@ class TextResultView extends GetView<TextResultController> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -223,14 +244,35 @@ class _ChatButton extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Expanded(
-            child: CustomText(
-              'Ask a question about the meeting...',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF4B5563),
-              ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5EBFF),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Text(
+                    'PRO TIP',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF8B5CF6),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const CustomText(
+                  'Chat with AI about this summary...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF4B5563),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 12),
@@ -245,7 +287,7 @@ class _ChatButton extends StatelessWidget {
                 ),
               ),
               child: const Icon(
-                Icons.chat_bubble_outline_rounded,
+                Icons.auto_awesome,
                 color: Colors.white,
                 size: 20,
               ),
@@ -289,9 +331,8 @@ class _ResultMenuButton extends StatelessWidget {
             Get.to(
               () => const SummaryPlayerView(),
               binding: SummaryPlayerBinding(),
+              arguments: summary,
             );
-            // Pass the summary text to the player controller
-            Get.find<SummaryPlayerController>().setSummaryText(summary);
           } else {
             Get.snackbar('Warning', 'Summary is not ready yet.');
           }

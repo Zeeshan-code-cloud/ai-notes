@@ -37,96 +37,18 @@ class AudioNoteController extends BaseController {
     state.value = AudioNoteState.idle;
   }
   Future<bool> requestMicPermission() async {
+    final mic = await Permission.microphone.request();
+    final speech = GetPlatform.isIOS
+        ? await Permission.speech.request()
+        : PermissionStatus.granted;
 
-    PermissionStatus micStatus = await Permission.microphone.status;
-    PermissionStatus speechStatus =
-    GetPlatform.isIOS ? await Permission.speech.status : PermissionStatus.granted;
+    print("Mic permission: $mic");
+    print("Speech permission: $speech");
 
-    // Already granted
-    if (micStatus.isGranted && speechStatus.isGranted) {
-      return true;
-    }
-
-    // Request permissions
-    final results = await [
-      Permission.microphone,
-      if (GetPlatform.isIOS) Permission.speech,
-    ].request();
-
-    micStatus = results[Permission.microphone] ?? micStatus;
-    speechStatus =
-    GetPlatform.isIOS ? (results[Permission.speech] ?? speechStatus) : PermissionStatus.granted;
-
-    if (micStatus.isGranted && speechStatus.isGranted) {
-      return true;
-    }
-
-    // Permanently denied → open settings
-    if (micStatus.isPermanentlyDenied ||
-        (GetPlatform.isIOS && speechStatus.isPermanentlyDenied)) {
-
-      Get.dialog(
-        AlertDialog(
-          title: const Text("Permission Required"),
-          content: const Text(
-              "Microphone and Speech permissions are required. Please enable them from app settings."),
-          actions: [
-            TextButton(
-              onPressed: () => Get.back(),
-              child: const Text("Cancel"),
-            ),
-            TextButton(
-              onPressed: () {
-                openAppSettings();
-                Get.back();
-              },
-              child: const Text("Open Settings"),
-            ),
-          ],
-        ),
-      );
-
-      return false;
-    }
-
-    // Normal deny
-    return false;
+    return mic.isGranted && speech.isGranted;
   }
-  Future<bool> _showRetryDialog({required bool isPermanentlyDenied}) async {
-    final result = await Get.dialog<bool>(
-      AlertDialog(
-        title: const Text('Permission Required'),
-        content: Text(isPermanentlyDenied
-            ? 'Microphone${GetPlatform.isIOS ? " and Speech" : ""} permissions are required. Please ensure they are enabled in your device settings.'
-            : 'Microphone permission is needed to record and transcribe your voice.'),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
-          ),
-          if (isPermanentlyDenied)
-            TextButton(
-              onPressed: () {
-                openAppSettings();
-                Get.back(result: false);
-              },
-              child: const Text('Open Settings'),
-            )
-          else
-            TextButton(
-              onPressed: () => Get.back(result: true),
-              child: const Text('Grant Permission'),
-            ),
-        ],
-      ),
-    );
 
-    if (result == true) {
-      // Re-request (this will only happen if NOT permanently denied)
-      return await requestMicPermission();
-    }
-    return false;
-  }
+
 
   Future<void> startRecording() async {
     print("🎙️ startRecording() called");

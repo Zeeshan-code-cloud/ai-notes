@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
+import '../../history/models/meeting_history_model.dart';
 import '../controller/paste_text_controller.dart';
 import '../../text_result/export.dart';
 
@@ -60,6 +61,7 @@ class PasteTextView extends GetView<PasteTextController> {
                             Get.to(
                               () => TextResultView(
                                 originalText: controller.text.value,
+                                type: MeetingType.generated,
                               ),
                               binding: TextResultBinding(),
                             );

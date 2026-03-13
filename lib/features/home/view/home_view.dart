@@ -3,8 +3,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/usage_service.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
+import '../../../widgets/subscription_dialog.dart';
 import '../controller/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -30,7 +32,7 @@ class HomeView extends GetView<HomeController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(controller),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 _PremiumCard(),
                 const SizedBox(height: 24),
                 const CustomText(
@@ -60,7 +62,7 @@ class HomeView extends GetView<HomeController> {
         CustomText(
           controller.getGreeting(),
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.black,
           ),
@@ -234,12 +236,18 @@ class _QuickAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final UsageService usageService = UsageService();
     final bool isAudioCard = data.title == 'Audio';
     final bool isUploadCard = data.title == 'Upload Files';
     final bool isYoutubeCard = data.title == 'YouTube Note';
     final bool isTextCard = data.title == 'Text';
 
-    void onTap() {
+    void onTap() async {
+      if (await usageService.isLimitReached()) {
+        SubscriptionDialog.show();
+        return;
+      }
+
       if (isAudioCard) {
         Get.toNamed(AppRoutes.audioNote);
       } else if (isUploadCard) {
@@ -249,6 +257,9 @@ class _QuickAccessCard extends StatelessWidget {
       } else if (isTextCard) {
         Get.toNamed(AppRoutes.pasteText);
       }
+      
+      // Increment usage after navigating to an AI feature
+      await  usageService.incrementUsageCount();
     }
 
     return GestureDetector(

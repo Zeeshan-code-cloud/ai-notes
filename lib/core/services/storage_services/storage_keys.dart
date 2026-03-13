@@ -20,4 +20,7 @@ class StorageKeys {
   static const String instagramAccessToken = 'instagramAccessToken';
   static const String instagramUserID = 'instagramUserID';
   static const String instagramUserName = 'instagramUserName';
+
+  static const String hasSeenOnboarding = "hasSeenOnboarding";
+  static const String usageCount = "usageCount";
 }

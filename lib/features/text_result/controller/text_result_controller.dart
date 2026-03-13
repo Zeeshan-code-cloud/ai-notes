@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:open_filex/open_filex.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/gemini_service.dart';
@@ -19,11 +20,14 @@ class TextResultController extends BaseController {
   final RxString summary = ''.obs;
   final RxString originalSummary = ''.obs;
   final RxString title = ''.obs;
+  final Rx<MeetingType> sourceType = MeetingType.generated.obs;
   final RxBool isSummarizing = false.obs;
   final RxBool isTranslating = false.obs;
   final RxBool isShowingTranslated = false.obs;
   final RxInt selectedTab = 0.obs;
   final RxBool isEditing = false.obs;
+  final RxBool _isInitialSaveDone = false.obs;
+  final RxString _currentHistoryId = ''.obs;
 
   final TextEditingController summaryEditController = TextEditingController();
 
@@ -31,19 +35,44 @@ class TextResultController extends BaseController {
     transcript.value = value;
   }
 
-  void setInitialData({
+   void setInitialData({
     required String transcript,
     String? summary,
     String? title,
+    MeetingType type = MeetingType.generated,
   }) {
+    if (_isInitialSaveDone.value) return;
+    
     this.transcript.value = transcript;
+    sourceType.value = type;
+    
     if (summary != null) {
       this.summary.value = summary;
       this.originalSummary.value = summary;
       summaryEditController.text = summary;
     }
+    
     if (title != null) {
       this.title.value = title;
+    } else {
+      // Default title based on type
+      this.title.value = _getDefaultTitle(type);
+    }
+    
+    _saveToHistory();
+    _isInitialSaveDone.value = true;
+  }
+
+  String _getDefaultTitle(MeetingType type) {
+    switch (type) {
+      case MeetingType.recording:
+        return 'Audio Recording';
+      case MeetingType.upload:
+        return 'Uploaded File';
+      case MeetingType.generated:
+        return 'Pasted Text';
+      default:
+        return 'AI Meeting';
     }
   }
 
@@ -69,18 +98,35 @@ class TextResultController extends BaseController {
 
   Future<void> _saveToHistory() async {
     try {
+      if (_currentHistoryId.value.isEmpty) {
+        _currentHistoryId.value = DateTime.now().millisecondsSinceEpoch.toString();
+      }
+
       final historyItem = MeetingHistoryModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: _currentHistoryId.value,
         title: title.value,
-        summary: summary.value,
+        summary: summary.value.isNotEmpty ? summary.value : 'No summary generated yet.',
         fullTranscript: transcript.value,
         createdAt: DateTime.now(),
-        type: MeetingType.generated, // Default, can be refined based on source
-        iconType: 'mic', // Default icon
+        type: sourceType.value,
+        iconType: _getIconType(sourceType.value),
       );
       await _historyRepository.saveHistory(historyItem);
     } catch (e) {
       print('Failed to save history: $e');
+    }
+  }
+
+  String _getIconType(MeetingType type) {
+    switch (type) {
+      case MeetingType.recording:
+        return 'mic';
+      case MeetingType.upload:
+        return 'upload';
+      case MeetingType.generated:
+        return 'description';
+      default:
+        return 'mic';
     }
   }
 
@@ -131,8 +177,15 @@ class TextResultController extends BaseController {
       );
       await file.writeAsBytes(await pdf.save());
 
-      Get.snackbar('Success', 'PDF exported to ${file.path}');
-      print('PDF exported to: ${file.path}');
+      final result = await OpenFilex.open(file.path);
+      
+      if (result.type != ResultType.done) {
+        Get.snackbar(
+          'Exported Successfully', 
+          'Saved to your files but could not open automatically: ${result.message}',
+          duration: const Duration(seconds: 4),
+        );
+      }
     } catch (e) {
       print('Failed to export PDF: $e');
       Get.snackbar('Error', 'Failed to export PDF: $e');

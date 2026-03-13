@@ -10,19 +10,59 @@ class SummaryPlayerController extends BaseController {
   final Rx<Duration> totalDuration = const Duration(minutes: 0, seconds: 0).obs;
   
   String _textToSpeak = "";
+  List<String> _textChunks = [];
+  int _currentChunkIndex = 0;
   Timer? _timer;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final args = Get.arguments;
+    if (args != null && args is String) {
+      setSummaryText(args);
+    }
+  }
+
+  void _chunkText(String text) {
+    _textChunks = [];
+    final splitWords = text.split(RegExp(r'\s+'));
+    String currentChunk = '';
+    
+    // Chunking text by ~3000 chars to avoid flutter_tts length limits
+    for (String word in splitWords) {
+      if ((currentChunk.length + word.length) < 3000) {
+        currentChunk += (currentChunk.isEmpty ? '' : ' ') + word;
+      } else {
+        _textChunks.add(currentChunk);
+        currentChunk = word;
+      }
+    }
+    if (currentChunk.isNotEmpty) {
+      _textChunks.add(currentChunk);
+    }
+    _currentChunkIndex = 0;
+  }
 
   void setSummaryText(String text) {
     _textToSpeak = text;
+    _chunkText(text);
+    
     // Estimate duration: average speaking rate is ~150 words per minute
-    final wordCount = text.split(' ').length;
+    final wordCount = text.split(RegExp(r'\s+')).length;
     final estimatedSeconds = (wordCount / 150 * 60).toInt();
     totalDuration.value = Duration(seconds: estimatedSeconds);
     
     _ttsService.setCompletionHandler(() {
-      isPlaying.value = false;
-      _stopTimer();
-      currentPosition.value = totalDuration.value;
+      if (!isPlaying.value) return; // Ignore if user paused manually
+      
+      _currentChunkIndex++;
+      if (_currentChunkIndex < _textChunks.length) {
+        _ttsService.speak(_textChunks[_currentChunkIndex]);
+      } else {
+        isPlaying.value = false;
+        _stopTimer();
+        currentPosition.value = totalDuration.value;
+      }
     });
     
     // Auto-start
@@ -32,7 +72,9 @@ class SummaryPlayerController extends BaseController {
   void togglePlayPause() {
     isPlaying.value = !isPlaying.value;
     if (isPlaying.value) {
-      _ttsService.speak(_textToSpeak);
+      if (_textChunks.isNotEmpty && _currentChunkIndex < _textChunks.length) {
+        _ttsService.speak(_textChunks[_currentChunkIndex]);
+      }
       _startTimer();
     } else {
       _ttsService.pause();
@@ -59,6 +101,23 @@ class SummaryPlayerController extends BaseController {
 
   void seek(double seconds) {
     currentPosition.value = Duration(seconds: seconds.toInt());
+    
+    if (_textChunks.isEmpty || totalDuration.value.inSeconds == 0) return;
+    
+    // Convert current seek time to chunk index
+    double progressRatio = seconds / totalDuration.value.inSeconds.toDouble();
+    int newChunkIndex = (progressRatio * _textChunks.length).floor();
+    
+    if (newChunkIndex >= _textChunks.length) newChunkIndex = _textChunks.length - 1;
+    if (newChunkIndex < 0) newChunkIndex = 0;
+    
+    if (newChunkIndex != _currentChunkIndex) {
+      _currentChunkIndex = newChunkIndex;
+      if (isPlaying.value) {
+        _ttsService.stop();
+        _ttsService.speak(_textChunks[_currentChunkIndex]);
+      }
+    }
   }
 
   void skipForward() {

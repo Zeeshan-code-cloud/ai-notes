@@ -96,7 +96,7 @@ class HistoryView extends GetView<HistoryController> {
 
                   return ListView.separated(
                     itemCount: controller.items.length,
-                    padding: const EdgeInsets.symmetric(horizontal: 08),
+                    padding:  EdgeInsets.symmetric(horizontal: 08),
                     separatorBuilder: (BuildContext context, int index) =>
                         const SizedBox(height: 12),
                     itemBuilder: (BuildContext context, int index) {
