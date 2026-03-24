@@ -84,14 +84,20 @@ class SubscriptionController extends BaseController {
   }
 
   Future<void> openTermsOfUse() async {
-    final Uri url = Uri.parse('https://your-terms-of-use-url.com');
+    final Uri url = Uri.parse('https://ai-notes-app-legal.netlify.app/terms-and-conditions');
     if (!await launchUrl(url)) {
       Get.snackbar('Error', 'Could not open Terms of Use');
     }
   }
 
   Future<void> openPrivacyPolicy() async {
-    final Uri url = Uri.parse('https://your-privacy-policy-url.com');
+    final Uri url = Uri.parse('https://ai-notes-app-legal.netlify.app/privacy-policy');
+    if (!await launchUrl(url)) {
+      Get.snackbar('Error', 'Could not open Privacy Policy');
+    }
+  }
+  Future<void> openEula() async {
+    final Uri url = Uri.parse('https://ai-notes-app-legal.netlify.app/eula');
     if (!await launchUrl(url)) {
       Get.snackbar('Error', 'Could not open Privacy Policy');
     }

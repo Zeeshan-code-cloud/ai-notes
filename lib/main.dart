@@ -10,7 +10,7 @@ import 'utils/export.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
+  // await dotenv.load(fileName: ".env");
 
   ///Initializing UseCase and Repo Dependencies <- Start ->
   final RepoDependencies repoDependencies = RepoDependencies();

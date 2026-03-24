@@ -197,6 +197,11 @@ class SubscriptionView extends GetView<SubscriptionController> {
                             label: 'Restore',
                             onTap: controller.restorePurchases,
                           ),
+                          const _FooterDot(),
+                          _FooterLink(
+                            label: 'EULA',
+                            onTap: controller.openEula,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 32),

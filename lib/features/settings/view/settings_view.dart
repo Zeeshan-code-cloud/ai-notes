@@ -203,10 +203,10 @@ class _SupportTile extends StatelessWidget {
             controller.openUrl('https://support.google.com');
             break;
           case 'Privacy Policy':
-            controller.openUrl('https://policies.google.com/privacy');
+            controller.openUrl('https://ai-notes-app-legal.netlify.app/privacy-policy');
             break;
           case 'Terms of Services':
-            controller.openUrl('https://policies.google.com/terms');
+            controller.openUrl('https://ai-notes-app-legal.netlify.app/terms-and-conditions');
             break;
           case 'Rate Us':
             controller.rateUs();
