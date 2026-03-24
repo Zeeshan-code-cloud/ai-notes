@@ -3,11 +3,14 @@ import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/gemini_service.dart';
+import '../../../core/services/usage_service.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../history/models/meeting_history_model.dart';
 import '../../text_result/export.dart';
 
 class UploadFileController extends BaseController {
   final GeminiService _geminiService = GeminiServiceImpl();
+  final UsageService _usageService = UsageService();
   final RxBool hasFileSelected = false.obs;
   final RxnString selectedFileName = RxnString();
   final RxnString selectedFilePath = RxnString();
@@ -34,10 +37,17 @@ class UploadFileController extends BaseController {
   Future<void> continueToSummary() async {
     if (selectedFilePath.value == null || isLoading.value) return;
 
+    if (await _usageService.isLimitReached()) {
+      Get.toNamed(AppRoutes.subscription);
+      return;
+    }
+
     isLoading.value = true;
     try {
       final transcription = await _geminiService.transcribeAudio(selectedFilePath.value!);
       
+      await _usageService.incrementUsageCount();
+
       Get.to(
         () => TextResultView(
           originalText: transcription,

@@ -11,10 +11,13 @@ import '../../ai_chat/export.dart';
 
 import '../../history/models/meeting_history_model.dart';
 import '../../history/repository/history_repository.dart';
+import '../../../core/services/usage_service.dart';
+import '../../../core/routes/app_routes.dart';
 
 class TextResultController extends BaseController {
   final GeminiService _geminiService = GeminiServiceImpl();
   final HistoryRepository _historyRepository = HistoryRepositoryImpl();
+  final UsageService _usageService = UsageService();
 
   final RxString transcript = ''.obs;
   final RxString summary = ''.obs;
@@ -79,11 +82,22 @@ class TextResultController extends BaseController {
   Future<void> generateSummary() async {
     if (summary.value.isNotEmpty || isSummarizing.value) return;
 
+    if (sourceType.value == MeetingType.generated) {
+      if (await _usageService.isLimitReached()) {
+        Get.toNamed(AppRoutes.subscription);
+        return;
+      }
+    }
+
     isSummarizing.value = true;
     try {
       summary.value = await _geminiService.summarize(transcript.value);
       originalSummary.value = summary.value;
       summaryEditController.text = summary.value;
+
+      if (sourceType.value == MeetingType.generated) {
+        await _usageService.incrementUsageCount();
+      }
 
       // Auto-generate title and save to history
       title.value = await _geminiService.generateTitle(summary.value);

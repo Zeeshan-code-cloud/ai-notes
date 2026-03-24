@@ -6,6 +6,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/export.dart';
+import '../../../core/services/usage_service.dart';
+import '../../../core/routes/app_routes.dart';
 
 enum AudioNoteState { idle, recording, playing }
 
@@ -16,6 +18,7 @@ class AudioNoteController extends BaseController {
   Timer? _timer;
   final AudioTranscriptionService _transcriptionService =
       AudioTranscriptionServiceImpl();
+  final UsageService _usageService = UsageService();
 
   bool get hasRecording => seconds.value > 0;
 
@@ -52,6 +55,11 @@ class AudioNoteController extends BaseController {
 
   Future<void> startRecording() async {
     print("🎙️ startRecording() called");
+
+    if (await _usageService.isLimitReached()) {
+      Get.toNamed(AppRoutes.subscription);
+      return;
+    }
     
     final hasPermission = await requestMicPermission();
     if (!hasPermission) {
@@ -98,6 +106,11 @@ class AudioNoteController extends BaseController {
       final text = await _transcriptionService.stopListening();
       _stopTimer();
       state.value = AudioNoteState.idle;
+
+      if (text != null && text.trim().isNotEmpty) {
+        await _usageService.incrementUsageCount();
+      }
+
       print("✅ Recording stopped. Result: $text");
       return text;
     } catch (e) {

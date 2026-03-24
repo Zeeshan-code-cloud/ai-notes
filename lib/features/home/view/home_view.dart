@@ -242,12 +242,7 @@ class _QuickAccessCard extends StatelessWidget {
     final bool isYoutubeCard = data.title == 'YouTube Note';
     final bool isTextCard = data.title == 'Text';
 
-    void onTap() async {
-      if (await usageService.isLimitReached()) {
-        SubscriptionDialog.show();
-        return;
-      }
-
+    void onTap() {
       if (isAudioCard) {
         Get.toNamed(AppRoutes.audioNote);
       } else if (isUploadCard) {
@@ -257,9 +252,6 @@ class _QuickAccessCard extends StatelessWidget {
       } else if (isTextCard) {
         Get.toNamed(AppRoutes.pasteText);
       }
-      
-      // Increment usage after navigating to an AI feature
-      await  usageService.incrementUsageCount();
     }
 
     return GestureDetector(
