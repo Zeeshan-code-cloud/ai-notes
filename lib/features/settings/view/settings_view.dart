@@ -200,7 +200,7 @@ class _SupportTile extends StatelessWidget {
       onTap: () {
         switch (data.title) {
           case 'Help Center':
-            controller.openUrl('https://support.google.com');
+            controller.openUrl('https://anz-software-apps.netlify.app/contact');
             break;
           case 'Privacy Policy':
             controller.openUrl('https://ai-notes-app-legal.netlify.app/privacy-policy');
