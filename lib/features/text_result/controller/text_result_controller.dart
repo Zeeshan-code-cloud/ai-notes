@@ -80,7 +80,7 @@ class TextResultController extends BaseController {
   }
 
   Future<void> generateSummary() async {
-    if (summary.value.isNotEmpty || isSummarizing.value) return;
+    if (summary.value.isNotEmpty || isSummarizing.value || transcript.value.trim().isEmpty) return;
 
     if (sourceType.value == MeetingType.generated) {
       if (await _usageService.isLimitReached()) {

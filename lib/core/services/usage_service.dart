@@ -2,7 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'storage_services/storage_keys.dart';
 
 class UsageService {
-  static const String _premiumKey = 'is_premium_user'; // Matches HistoryRepositoryImpl
+  static const String _premiumKey = 'is_premium_user';
   static const int _maxFreeUsage = 2;
 
   Future<bool> isPremium() async {

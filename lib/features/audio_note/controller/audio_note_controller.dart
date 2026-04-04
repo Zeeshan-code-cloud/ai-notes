@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:smart_permission/smart_permission.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/export.dart';
@@ -39,21 +40,33 @@ class AudioNoteController extends BaseController {
     seconds.value = 0;
     state.value = AudioNoteState.idle;
   }
-  Future<bool> requestMicPermission() async {
-    final mic = await Permission.microphone.request();
-    final speech = GetPlatform.isIOS
-        ? await Permission.speech.request()
-        : PermissionStatus.granted;
+  Future<bool> requestMicPermission(BuildContext context) async {
+     final micGranted = await SmartPermission.request(
+      context,
+      permission: Permission.microphone,
+      title: "Microphone Permission",
+      description: "We need microphone access to record audio notes.",
+    );
 
-    print("Mic permission: $mic");
-    print("Speech permission: $speech");
+     bool speechGranted = true;
+    if (GetPlatform.isIOS) {
+      speechGranted = await SmartPermission.request(
+        context,
+        permission: Permission.speech,
+        title: "Speech Recognition",
+        description: "We need speech access to convert voice into text.",
+      );
+    }
 
-    return mic.isGranted && speech.isGranted;
+
+    print("Mic granted: $micGranted");
+    print("Speech granted: $speechGranted");
+
+    return micGranted && speechGranted;
   }
 
 
-
-  Future<void> startRecording() async {
+  Future<void> startRecording(BuildContext context) async {
     print("🎙️ startRecording() called");
 
     if (await _usageService.isLimitReached()) {
@@ -61,7 +74,7 @@ class AudioNoteController extends BaseController {
       return;
     }
     
-    final hasPermission = await requestMicPermission();
+    final hasPermission = await requestMicPermission(context);
     if (!hasPermission) {
       print("❌ Mic or Speech permission denied");
       return;
@@ -121,14 +134,14 @@ class AudioNoteController extends BaseController {
     }
   }
 
-  Future<void> toggleRecording(Function(String) onFinished) async {
+  Future<void> toggleRecording(BuildContext context,Function(String) onFinished) async {
     if (state.value == AudioNoteState.recording) {
       final text = await stopRecording();
       if (text != null && text.trim().isNotEmpty) {
         onFinished(text);
       }
     } else {
-      await startRecording();
+      await startRecording(context);
     }
   }
   String get formattedTime {

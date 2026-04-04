@@ -11,8 +11,7 @@ class HistoryView extends GetView<HistoryController> {
 
   @override
   Widget build(BuildContext context) {
-    // Refresh history when the view is built
-    controller.refreshHistory();
+     controller.refreshHistory();
 
     return Scaffold(
       body: Container(
@@ -239,7 +238,7 @@ class _HistoryMenuButton extends StatelessWidget {
         if (value == 'open') {
           controller.openMeeting(item);
         } else if (value == 'share') {
-          controller.shareMeeting(item);
+          controller.shareMeeting(context,item);
         } else if (value == 'delete') {
           controller.deleteMeeting(item.id);
         }

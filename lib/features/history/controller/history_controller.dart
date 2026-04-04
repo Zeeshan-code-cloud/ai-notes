@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -76,8 +77,17 @@ class HistoryController extends BaseController {
     }
   }
 
-  Future<void> shareMeeting(MeetingHistoryModel item) async {
+  Future<void> shareMeeting(
+      BuildContext context,
+      MeetingHistoryModel item,
+      ) async {
     final text = 'Meeting: ${item.title}\n\nSummary:\n${item.summary}';
-    await Share.share(text);
+
+    final box = context.findRenderObject() as RenderBox;
+
+    await Share.share(
+      text,
+      sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+    );
   }
 }

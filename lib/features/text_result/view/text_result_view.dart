@@ -122,11 +122,7 @@ class TextResultView extends GetView<TextResultController> {
                         Obx(() {
                           if (controller.isSummarizing.value ||
                               controller.isTranslating.value) {
-                            return const Center(
-                              child: CircularProgressIndicator(
-                                color: Color(0xFF8B5CF6),
-                              ),
-                            );
+                            return const _AISummarizingView();
                           }
                           if (controller.summary.value.isEmpty) {
                             return const Center(
@@ -830,3 +826,131 @@ class _TranscriptCard extends StatelessWidget {
     );
   }
 }
+class _AISummarizingView extends StatefulWidget {
+  const _AISummarizingView();
+
+  @override
+  State<_AISummarizingView> createState() => _AISummarizingViewState();
+}
+
+class _AISummarizingViewState extends State<_AISummarizingView>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _shimmerController;
+
+  @override
+  void initState() {
+    super.initState();
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _shimmerController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            Center(
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
+                    ),
+                    child: const Icon(
+                      Icons.auto_awesome,
+                      color: Color(0xFF8B5CF6),
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const CustomText(
+                    'AI is analyzing your notes...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF4B5563),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const CustomText(
+                    'Structuring key insights and action items',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFF9CA3AF),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 40),
+            _ShimmerBox(
+              controller: _shimmerController,
+              height: 140,
+              borderRadius: 16,
+            ),
+
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final AnimationController controller;
+  final double height;
+  final double borderRadius;
+
+  const _ShimmerBox({
+    required this.controller,
+    required this.height,
+    required this.borderRadius,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        final double gradientPosition = controller.value * 2 - 1;
+        return Container(
+          width: double.infinity,
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors:  [
+                Color(0xFFE6DFFF),
+                Color(0xFFF3F4F6),
+                Color(0xFFE6DFFF),
+
+               ],
+              stops: [
+                (gradientPosition - 0.3).clamp(0.0, 1.0),
+                gradientPosition.clamp(0.0, 1.0),
+                (gradientPosition + 0.3).clamp(0.0, 1.0),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+

@@ -6,7 +6,7 @@ import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../../history/models/meeting_history_model.dart';
 import '../controller/paste_text_controller.dart';
-import '../../text_result/export.dart';
+import '../../text_result/export.dart' hide SizedBox, CustomText;
 
 class PasteTextView extends GetView<PasteTextController> {
   const PasteTextView({super.key});

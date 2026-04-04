@@ -6,7 +6,7 @@ import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../../history/models/meeting_history_model.dart';
 import '../controller/audio_note_controller.dart';
-import '../../text_result/export.dart';
+import '../../text_result/export.dart' hide CustomText, SizedBox, Row;
 
 class AudioNoteView extends GetView<AudioNoteController> {
   const AudioNoteView({super.key});
@@ -183,7 +183,9 @@ class _BottomControls extends StatelessWidget {
             final bool isRecording = state == AudioNoteState.recording;
 
             return GestureDetector(
-              onTap: () => controller.toggleRecording((text) {
+              onTap: () => controller.toggleRecording(
+                  context,
+                  (text) {
                 Get.to(
                   () => TextResultView(
                     originalText: text,
