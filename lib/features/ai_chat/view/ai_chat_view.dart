@@ -48,7 +48,7 @@ class AiChatView extends GetView<AiChatController> {
                     if (controller.messages.isEmpty) {
                       return Center(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -61,7 +61,7 @@ class AiChatView extends GetView<AiChatController> {
                               ),
                               const SizedBox(height: 24),
                               const CustomText(
-                                'You can paste your meeting notes here and ask the AI assistant for suggestions.',
+                                'Ask the AI any questions about your text, or try one of these below:',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 16,
@@ -69,12 +69,43 @@ class AiChatView extends GetView<AiChatController> {
                                   color: Color(0xFF6B7280),
                                 ),
                               ),
+                              const SizedBox(height: 24),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 12,
+                                alignment: WrapAlignment.center,
+                                children: [
+                                  _SuggestionChip(
+                                    text: 'What are the main action items?',
+                                    onTap: () {
+                                      controller.inputController.text =
+                                          'What are the main action items?';
+                                      controller.sendMessage();
+                                    },
+                                  ),
+                                  _SuggestionChip(
+                                    text: 'Can you list the key decisions made?',
+                                    onTap: () {
+                                      controller.inputController.text =
+                                          'Can you list the key decisions made?';
+                                      controller.sendMessage();
+                                    },
+                                  ),
+                                  _SuggestionChip(
+                                    text: 'Give me a 1-sentence summary.',
+                                    onTap: () {
+                                      controller.inputController.text =
+                                          'Give me a 1-sentence summary.';
+                                      controller.sendMessage();
+                                    },
+                                  ),
+                                ],
+                              ),
                             ],
                           ),
                         ),
                       );
                     }
-
                     return Stack(
                       children: [
                         ListView.builder(
@@ -99,9 +130,65 @@ class AiChatView extends GetView<AiChatController> {
                             );
                           },
                         ),
+                        if (controller.messages.length <= 2)
+                          Positioned(
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            child: SafeArea(
+                              child: Container(
+                                padding: const EdgeInsets.only(top: 16),
+                                decoration: BoxDecoration(
+                                  // gradient: LinearGradient(
+                                  //   begin: Alignment.topCenter,
+                                  //   end: Alignment.bottomCenter,
+                                  //   colors: [
+                                  //     Colors.transparent,
+                                  //     const Color(0xFFE6DFFF).withValues(alpha: 0.9),
+                                  //     const Color(0xFFF7D9F5).withValues(alpha: 0.9),
+                                  //   ],
+                                  // ),
+                                ),
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  child: Row(
+                                    children: [
+                                      _SuggestionChip(
+                                        text: 'What are the main action items?',
+                                        onTap: () {
+                                          controller.inputController.text =
+                                              'What are the main action items?';
+                                          controller.sendMessage();
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      _SuggestionChip(
+                                        text: 'Can you list the key decisions made?',
+                                        onTap: () {
+                                          controller.inputController.text =
+                                              'Can you list the key decisions made?';
+                                          controller.sendMessage();
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      _SuggestionChip(
+                                        text: 'Give me a 1-sentence summary.',
+                                        onTap: () {
+                                          controller.inputController.text =
+                                              'Give me a 1-sentence summary.';
+                                          controller.sendMessage();
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         if (controller.isLoading.value)
                           Positioned(
-                            bottom: 10,
+                            bottom: controller.messages.length <= 2 ? 60 : 10,
                             left: 0,
                             right: 0,
                             child: Center(
@@ -128,15 +215,14 @@ class AiChatView extends GetView<AiChatController> {
                                       height: 12,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              Color(0xFF7B61FF),
-                                            ),
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                          Color(0xFF7B61FF),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     const CustomText(
-                                      'AI is typing...',
+                                      'AI is thinking...',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF7B61FF),
@@ -207,14 +293,14 @@ class _ChatBubble extends StatelessWidget {
             : CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomText(
-            message.text,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: isAssistant ? const Color(0xFF4B5563) : Colors.white,
-              height: 1.5,
-            ),
+          SelectableText(
+               message.text,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: isAssistant ? const Color(0xFF4B5563) : Colors.white,
+                height: 1.5,
+              ),
           ),
           const SizedBox(height: 4),
           CustomText(
@@ -313,14 +399,29 @@ class _ChatInput extends StatelessWidget {
                 color: const Color(0xFFF3F4F6),
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: TextField(
-                controller: controller.inputController,
-                decoration: const InputDecoration(
-                  hintText: 'Type your question...',
-                  border: InputBorder.none,
-                  hintStyle: TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
-                ),
-                onSubmitted: (_) => controller.sendMessage(),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: controller.inputController,
+                      maxLines: null,
+                      decoration: const InputDecoration(
+                        hintText: 'Notes or question...',
+                        border: InputBorder.none,
+                        hintStyle: TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => controller.summarizeText(),
+                    icon: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Color(0xFF8B5CF6),
+                      size: 20,
+                    ),
+                    tooltip: 'Summarize',
+                  ),
+                ],
               ),
             ),
           ),
@@ -346,4 +447,38 @@ class _ChatInput extends StatelessWidget {
       ),
     );
   }
-}
+  }
+class _SuggestionChip extends StatelessWidget {
+  final String text;
+  final VoidCallback onTap;
+
+  const _SuggestionChip({
+    required this.text,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE5E7EB)),
+
+        ),
+        child: CustomText(
+          text,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF8B5CF6),
+          ),
+        ),
+      ),
+    );
+  }
+  }
+

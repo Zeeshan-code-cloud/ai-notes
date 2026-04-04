@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
+import '../../history/models/meeting_history_model.dart';
 import '../controller/audio_note_controller.dart';
 import '../../text_result/export.dart';
 
@@ -184,7 +185,10 @@ class _BottomControls extends StatelessWidget {
             return GestureDetector(
               onTap: () => controller.toggleRecording((text) {
                 Get.to(
-                  () => TextResultView(originalText: text),
+                  () => TextResultView(
+                    originalText: text,
+                    type: MeetingType.recording,
+                  ),
                   binding: TextResultBinding(),
                 );
               }),

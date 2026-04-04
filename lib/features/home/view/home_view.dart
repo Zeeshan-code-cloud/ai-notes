@@ -3,8 +3,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/usage_service.dart';
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
+import '../../../widgets/subscription_dialog.dart';
 import '../controller/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -29,8 +31,8 @@ class HomeView extends GetView<HomeController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(),
-                const SizedBox(height: 24),
+                _buildHeader(controller),
+                const SizedBox(height: 20),
                 _PremiumCard(),
                 const SizedBox(height: 24),
                 const CustomText(
@@ -52,15 +54,15 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(HomeController controller) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         CustomText(
-          'Good Morning',
+          controller.getGreeting(),
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.black,
           ),
@@ -70,7 +72,7 @@ class HomeView extends GetView<HomeController> {
           child: Container(
             width: 36,
             height: 36,
-            padding: EdgeInsets.all(06),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(18),
@@ -94,8 +96,7 @@ class HomeView extends GetView<HomeController> {
         ),
       ],
     );
-  }
-}
+  }}
 
 class _PremiumCard extends StatelessWidget {
   @override
@@ -235,6 +236,7 @@ class _QuickAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final UsageService usageService = UsageService();
     final bool isAudioCard = data.title == 'Audio';
     final bool isUploadCard = data.title == 'Upload Files';
     final bool isYoutubeCard = data.title == 'YouTube Note';

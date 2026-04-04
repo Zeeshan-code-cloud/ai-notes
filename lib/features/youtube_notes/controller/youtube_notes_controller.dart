@@ -2,6 +2,9 @@ import 'package:get/get.dart';
 
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/export.dart';
+import '../../../core/services/usage_service.dart';
+import '../../../core/routes/app_routes.dart';
+import '../../history/models/meeting_history_model.dart';
 import '../../text_result/export.dart';
 
 class YoutubeNotesController extends BaseController {
@@ -12,6 +15,7 @@ class YoutubeNotesController extends BaseController {
 
   final YoutubeTranscriptService _transcriptService =
       YoutubeTranscriptServiceImpl();
+  final UsageService _usageService = UsageService();
 
   void onUrlChanged(String value) {
     youtubeUrl.value = value;
@@ -34,6 +38,11 @@ class YoutubeNotesController extends BaseController {
       return;
     }
 
+    if (await _usageService.isLimitReached()) {
+      Get.toNamed(AppRoutes.subscription);
+      return;
+    }
+
     isLoading.value = true;
     errorMessage.value = '';
 
@@ -42,8 +51,14 @@ class YoutubeNotesController extends BaseController {
         videoId,
       );
       transcriptText.value = transcript;
+      
+      await _usageService.incrementUsageCount();
+
       Get.to(
-        () => TextResultView(originalText: transcriptText.value),
+        () => TextResultView(
+          originalText: transcriptText.value,
+          type: MeetingType.generated,
+        ),
         binding: TextResultBinding(),
       );
     } catch (_) {

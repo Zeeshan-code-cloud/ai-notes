@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/storage_services/export.dart';
 
 class OnboardingController extends GetxController {
   final PageController pageController = PageController();
@@ -27,6 +28,8 @@ class OnboardingController extends GetxController {
   }
 
   void completeOnboarding() {
+    final storageRepo = Get.find<StorageRepo>();
+    storageRepo.setBool(StorageKeys.hasSeenOnboarding, true);
     Get.offAllNamed(AppRoutes.bottomNav);
   }
 

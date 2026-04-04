@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+8
+version: 1.0.0+7
 
 environment:
   sdk: ^3.10.7
@@ -43,7 +43,6 @@ dependencies:
   flutter_svg: ^2.2.3
   file_picker: ^8.0.0
   speech_to_text: ^7.3.0
-  permission_handler: ^12.0.1
   flutter_dotenv: ^5.1.0
   google_generative_ai: ^0.4.5
   intl: ^0.19.0
@@ -54,7 +53,8 @@ dependencies:
   url_launcher: ^6.3.1
   share_plus: ^10.1.4
   timeago: ^3.7.0
-  change_app_package_name: ^1.5.0
+  permission_handler: ^11.3.0
+  open_filex: ^4.7.0
 
 
 
@@ -69,6 +69,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.13.1
+  change_app_package_name: ^1.1.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -89,7 +90,7 @@ flutter:
     - assets/home/
     - assets/audio_note/
     - assets/subscription/
-
+    - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

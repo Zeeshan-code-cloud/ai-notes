@@ -7,11 +7,13 @@ import 'custom_text.dart';
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? trailing;
   final String title;
+  final VoidCallback? onBack;
 
   const CustomAppBar({
     super.key,
     this.trailing,
     required this.title,
+    this.onBack,
   });
 
   @override
@@ -28,11 +30,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             GestureDetector(
-              onTap: Get.back,
+              onTap: onBack ?? Get.back,
               child: Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),

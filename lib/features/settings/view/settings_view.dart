@@ -200,13 +200,13 @@ class _SupportTile extends StatelessWidget {
       onTap: () {
         switch (data.title) {
           case 'Help Center':
-            controller.openUrl('https://anz-software-apps.netlify.app/contact');
+            controller.openUrl('https://idyllic-tulumba-dc94f3.netlify.app/contact');
             break;
           case 'Privacy Policy':
-            controller.openUrl('https://ai-notes-app-legal.netlify.app/privacy-policy');
+            controller.openUrl('https://idyllic-tulumba-dc94f3.netlify.app/privacy');
             break;
           case 'Terms of Services':
-            controller.openUrl('https://ai-notes-app-legal.netlify.app/terms-and-conditions');
+            controller.openUrl('https://idyllic-tulumba-dc94f3.netlify.app/term');
             break;
           case 'Rate Us':
             controller.rateUs();

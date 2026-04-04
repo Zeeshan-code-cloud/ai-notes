@@ -55,9 +55,10 @@ class SettingsController extends BaseController {
   }
 
   Future<void> moreApps() async {
-    const String developerUrl =
-        'https://play.google.com/store/apps/dev?id=6738465336'; // Replace with real dev URL
-    await openUrl(developerUrl);
+    String link = Platform.isAndroid
+      ? "https://play.google.com/store/apps/developer?id=Solinovation%20IT%20Solution"
+      : "https://apps.apple.com/us/developer/forpartum-llc/id1741476086";
+     await openUrl(link);
   }
 }
 

@@ -1,25 +1,30 @@
 import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
+
 import '../../../core/base/base_controller.dart';
 import '../../../core/services/export.dart';
+import '../../../core/services/usage_service.dart';
+import '../../../core/routes/app_routes.dart';
 
 enum AudioNoteState { idle, recording, playing }
 
 class AudioNoteController extends BaseController {
   final Rx<AudioNoteState> state = AudioNoteState.idle.obs;
   final RxInt seconds = 0.obs;
-  Timer? _timer;
 
+  Timer? _timer;
   final AudioTranscriptionService _transcriptionService =
-  AudioTranscriptionServiceImpl();
+      AudioTranscriptionServiceImpl();
+  final UsageService _usageService = UsageService();
 
   bool get hasRecording => seconds.value > 0;
 
-  // ---------------- Timer ----------------
   void _startTimer() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       seconds.value++;
     });
   }
@@ -34,45 +39,36 @@ class AudioNoteController extends BaseController {
     seconds.value = 0;
     state.value = AudioNoteState.idle;
   }
-
-  // ---------------- Mic Permission ----------------
   Future<bool> requestMicPermission() async {
-    var status = await Permission.microphone.status;
-    print("Initial mic status: $status");
+    final mic = await Permission.microphone.request();
+    final speech = GetPlatform.isIOS
+        ? await Permission.speech.request()
+        : PermissionStatus.granted;
 
-    if (!status.isGranted) {
-      status = await Permission.microphone.request();
-      print("After request mic status: $status");
-    }
+    print("Mic permission: $mic");
+    print("Speech permission: $speech");
 
-    if (status.isDenied || status.isPermanentlyDenied) {
-      print("❌ Mic permission denied");
-
-      // iOS me permanently denied ho to settings open karo
-      if (status.isPermanentlyDenied) {
-        openAppSettings();
-      }
-
-      Get.snackbar(
-        'Microphone Permission',
-        'Please allow microphone access from settings',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return false;
-    }
-
-    return status.isGranted;
+    return mic.isGranted && speech.isGranted;
   }
 
-  // ---------------- Recording ----------------
+
+
   Future<void> startRecording() async {
     print("🎙️ startRecording() called");
-    //
-    // final hasPermission = await requestMicPermission();
-    // if (!hasPermission) return;
+
+    if (await _usageService.isLimitReached()) {
+      Get.toNamed(AppRoutes.subscription);
+      return;
+    }
+    
+    final hasPermission = await requestMicPermission();
+    if (!hasPermission) {
+      print("❌ Mic or Speech permission denied");
+      return;
+    }
 
     if (state.value == AudioNoteState.recording) {
-      print("⚠️ Already recording");
+      print("⚠️ Already recording. Ignoring call.");
       return;
     }
 
@@ -81,8 +77,10 @@ class AudioNoteController extends BaseController {
       state.value = AudioNoteState.recording;
       _startTimer();
 
+      print("🎤 Starting transcription service...");
       await _transcriptionService.startListening(
         onResult: (text) {
+          // You could update UI with partial text here if needed
           print("📝 Partial transcription: $text");
         },
         onError: (error) {
@@ -90,10 +88,9 @@ class AudioNoteController extends BaseController {
           stopRecording();
         },
       );
-
-      print("✅ Recording started");
-    } catch (e) {
+    } catch (e, stackTrace) {
       print("❌ Error starting recording: $e");
+      print(stackTrace);
       state.value = AudioNoteState.idle;
       _stopTimer();
     }
@@ -101,13 +98,19 @@ class AudioNoteController extends BaseController {
 
   Future<String?> stopRecording() async {
     print("🛑 stopRecording() called");
-
-    if (state.value != AudioNoteState.recording) return null;
+    if (state.value != AudioNoteState.recording) {
+      return null;
+    }
 
     try {
       final text = await _transcriptionService.stopListening();
       _stopTimer();
       state.value = AudioNoteState.idle;
+
+      if (text != null && text.trim().isNotEmpty) {
+        await _usageService.incrementUsageCount();
+      }
+
       print("✅ Recording stopped. Result: $text");
       return text;
     } catch (e) {
@@ -128,11 +131,12 @@ class AudioNoteController extends BaseController {
       await startRecording();
     }
   }
-
   String get formattedTime {
-    final minutes = seconds.value ~/ 60;
-    final secs = seconds.value % 60;
-    return '${minutes.toString().padLeft(2, '0')} : ${secs.toString().padLeft(2, '0')}';
+    final int minutes = seconds.value ~/ 60;
+    final int secs = seconds.value % 60;
+    final String m = minutes.toString().padLeft(2, '0');
+    final String s = secs.toString().padLeft(2, '0');
+    return '$m : $s';
   }
 
   @override
