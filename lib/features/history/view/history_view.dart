@@ -11,7 +11,7 @@ class HistoryView extends GetView<HistoryController> {
 
   @override
   Widget build(BuildContext context) {
-     controller.refreshHistory();
+    controller.refreshHistory();
 
     return Scaffold(
       body: Container(
@@ -95,7 +95,7 @@ class HistoryView extends GetView<HistoryController> {
 
                   return ListView.separated(
                     itemCount: controller.items.length,
-                    padding:  EdgeInsets.symmetric(horizontal: 08),
+                    padding: EdgeInsets.symmetric(horizontal: 08),
                     separatorBuilder: (BuildContext context, int index) =>
                         const SizedBox(height: 12),
                     itemBuilder: (BuildContext context, int index) {
@@ -238,7 +238,7 @@ class _HistoryMenuButton extends StatelessWidget {
         if (value == 'open') {
           controller.openMeeting(item);
         } else if (value == 'share') {
-          controller.shareMeeting(context,item);
+          controller.shareMeeting(context, item);
         } else if (value == 'delete') {
           controller.deleteMeeting(item.id);
         }

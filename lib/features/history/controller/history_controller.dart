@@ -62,6 +62,8 @@ class HistoryController extends BaseController {
         originalText: item.fullTranscript,
         initialSummary: item.summary,
         initialTitle: item.title,
+        fromHistory: true,
+        insights: item.keyInsights,
       ),
       binding: TextResultBinding(),
     );

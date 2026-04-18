@@ -30,6 +30,9 @@ class TextResultController extends BaseController {
   final RxInt selectedTab = 0.obs;
   final RxBool isEditing = false.obs;
   final RxBool _isInitialSaveDone = false.obs;
+  final RxList<String> keyInsights = <String>[].obs;
+  final RxString translatedSummary = ''.obs;
+  final RxString lastTranslatedLanguage = ''.obs;
   final RxString _currentHistoryId = ''.obs;
 
   final TextEditingController summaryEditController = TextEditingController();
@@ -43,6 +46,8 @@ class TextResultController extends BaseController {
     String? summary,
     String? title,
     MeetingType type = MeetingType.generated,
+    bool fromHistory = false,
+    List<String>? insights,
   }) {
     if (_isInitialSaveDone.value) return;
     
@@ -54,6 +59,10 @@ class TextResultController extends BaseController {
       this.originalSummary.value = summary;
       summaryEditController.text = summary;
     }
+
+    if (insights != null) {
+      keyInsights.assignAll(insights);
+    }
     
     if (title != null) {
       this.title.value = title;
@@ -64,6 +73,12 @@ class TextResultController extends BaseController {
     
     _saveToHistory();
     _isInitialSaveDone.value = true;
+    selectedTab.value = 0;
+
+    // Trigger summary generation if summary is empty and NOT from history
+    if (!fromHistory && this.summary.value.isEmpty) {
+      generateSummary();
+    }
   }
 
   String _getDefaultTitle(MeetingType type) {
@@ -91,7 +106,10 @@ class TextResultController extends BaseController {
 
     isSummarizing.value = true;
     try {
-      summary.value = await _geminiService.summarize(transcript.value);
+      final result =
+          await _geminiService.summarizeWithInsights(transcript.value);
+      summary.value = result['summary'];
+      keyInsights.assignAll(List<String>.from(result['insights'] ?? []));
       originalSummary.value = summary.value;
       summaryEditController.text = summary.value;
 
@@ -119,8 +137,11 @@ class TextResultController extends BaseController {
       final historyItem = MeetingHistoryModel(
         id: _currentHistoryId.value,
         title: title.value,
-        summary: summary.value.isNotEmpty ? summary.value : 'No summary generated yet.',
+        summary: summary.value.isNotEmpty
+            ? summary.value
+            : 'No summary generated yet.',
         fullTranscript: transcript.value,
+        keyInsights: keyInsights.toList(),
         createdAt: DateTime.now(),
         type: sourceType.value,
         iconType: _getIconType(sourceType.value),
@@ -147,9 +168,12 @@ class TextResultController extends BaseController {
   void toggleEditMode() {
     if (isEditing.value) {
       summary.value = summaryEditController.text;
-      if (!isShowingTranslated.value) {
+      if (isShowingTranslated.value) {
+        translatedSummary.value = summary.value;
+      } else {
         originalSummary.value = summary.value;
       }
+      _saveToHistory();
     } else {
       summaryEditController.text = summary.value;
     }
@@ -209,15 +233,28 @@ class TextResultController extends BaseController {
   Future<void> translateSummary(String language) async {
     if (summary.value.isEmpty || isTranslating.value) return;
 
+    // Check if we already have the translation for this language
+    if (lastTranslatedLanguage.value == language &&
+        translatedSummary.value.isNotEmpty) {
+      summary.value = translatedSummary.value;
+      summaryEditController.text = summary.value;
+      isShowingTranslated.value = true;
+      _saveToHistory();
+      return;
+    }
+
     isTranslating.value = true;
     try {
       final translatedText = await _geminiService.translate(
         originalSummary.value,
         language,
       );
+      translatedSummary.value = translatedText;
+      lastTranslatedLanguage.value = language;
       summary.value = translatedText;
       summaryEditController.text = summary.value;
       isShowingTranslated.value = true;
+      _saveToHistory();
     } catch (e) {
       print('Failed to translate: $e');
       Get.snackbar('Error', 'Failed to translate summary: $e');
@@ -231,7 +268,12 @@ class TextResultController extends BaseController {
       summary.value = originalSummary.value;
       summaryEditController.text = summary.value;
       isShowingTranslated.value = false;
+    } else if (translatedSummary.value.isNotEmpty) {
+      summary.value = translatedSummary.value;
+      summaryEditController.text = summary.value;
+      isShowingTranslated.value = true;
     }
+    _saveToHistory();
   }
 
   void onTabChanged(int index) {

@@ -6,7 +6,9 @@ import 'custom_button.dart';
 import 'custom_text.dart';
 
 class SubscriptionDialog extends StatelessWidget {
-  const SubscriptionDialog({super.key});
+  final String? title;
+  final String? message;
+  const SubscriptionDialog({super.key, this.title, this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -20,8 +22,8 @@ class SubscriptionDialog extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF3E8FF),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3E8FF),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -31,19 +33,20 @@ class SubscriptionDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const CustomText(
-              'Usage Limit Reached',
-              style: TextStyle(
+            CustomText(
+              title ?? 'Usage Limit Reached',
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: Colors.black,
               ),
             ),
             const SizedBox(height: 12),
-            const CustomText(
-              'Free users can only use AI features twice. Subscribe now to unlock unlimited access and all premium features!',
+            CustomText(
+              message ??
+                  'Free users can only use AI features twice. Subscribe now to unlock unlimited access and all premium features!',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 color: Color(0xFF4B5563),
@@ -75,9 +78,12 @@ class SubscriptionDialog extends StatelessWidget {
     );
   }
 
-  static void show() {
+  static void show({String? title, String? message}) {
     Get.dialog(
-      const SubscriptionDialog(),
+      SubscriptionDialog(
+        title: title,
+        message: message,
+      ),
       barrierDismissible: true,
     );
   }

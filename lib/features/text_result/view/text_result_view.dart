@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
 import '../controller/text_result_controller.dart';
@@ -16,6 +15,8 @@ class TextResultView extends GetView<TextResultController> {
   final String? initialSummary;
   final String? initialTitle;
   final MeetingType type;
+  final bool fromHistory;
+  final List<String>? insights;
 
   const TextResultView({
     super.key,
@@ -23,6 +24,8 @@ class TextResultView extends GetView<TextResultController> {
     this.initialSummary,
     this.initialTitle,
     this.type = MeetingType.generated,
+    this.fromHistory = false,
+    this.insights,
   });
 
   void _handleBack() {
@@ -40,10 +43,12 @@ class TextResultView extends GetView<TextResultController> {
       summary: initialSummary,
       title: initialTitle,
       type: type,
+      fromHistory: fromHistory,
+      insights: insights,
     );
 
     return DefaultTabController(
-      length: 2,
+      length: fromHistory ? 2 : 1,
       child: PopScope(
         canPop: false,
         onPopInvoked: (bool didPop) {
@@ -51,21 +56,6 @@ class TextResultView extends GetView<TextResultController> {
           _handleBack();
         },
         child: Scaffold(
-          floatingActionButton: Obx(() {
-            if (controller.isShowingTranslated.value &&
-                controller.selectedTab.value == 1) {
-              return FloatingActionButton.extended(
-                onPressed: controller.toggleLanguage,
-                backgroundColor: const Color(0xFF8B5CF6),
-                icon: const Icon(Icons.language_rounded, color: Colors.white),
-                label: const Text(
-                  'Show Original',
-                  style: TextStyle(color: Colors.white),
-                ),
-              );
-            }
-            return const SizedBox.shrink();
-          }),
           body: Container(
             width: double.infinity,
             height: double.infinity,
@@ -76,91 +66,181 @@ class TextResultView extends GetView<TextResultController> {
                 colors: <Color>[Color(0xFFE6DFFF), Color(0xFFF7D9F5)],
               ),
             ),
-            child: SafeArea(
-              child: Padding(
-                padding: AppUtils.screenPadding(context).copyWith(top: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomAppBar(
-                      title: 'Meeting Summary',
-                      onBack: _handleBack,
-                      trailing: _ResultMenuButton(),
-                    ),
-                  const SizedBox(height: 16),
-                  TabBar(
-                    dividerColor: Colors.transparent,
-                    indicatorColor: const Color(0xFF8B5CF6),
-                    labelColor: const Color(0xFF8B5CF6),
-                    unselectedLabelColor: const Color(0xFF6B7280),
-                    labelStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    onTap: controller.onTabChanged,
-                    tabs: const [
-                      Tab(text: 'Transcript'),
-                      Tab(text: 'Summary'),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: TabBarView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: [
-                        // Transcript Tab
-                        SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              const _SummaryHeaderCard(),
-                              const SizedBox(height: 16),
-                              _TranscriptCard(text: originalText),
-                            ],
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+              },
+              child: SafeArea(
+                child: Padding(
+                  padding: AppUtils.screenPadding(context).copyWith(top: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                    Obx(() {
+                      final int summaryTabIndex = fromHistory ? 1 : 0;
+                      final bool isSummarySelected =
+                          controller.selectedTab.value == summaryTabIndex;
+                      return CustomAppBar(
+                        title: 'Meeting Summary',
+                        onBack: _handleBack,
+                        trailing: isSummarySelected ? _ResultMenuButton() : null,
+                      );
+                    }),
+                      const SizedBox(height: 16),
+                      if (fromHistory) ...[
+                        TabBar(
+                          dividerColor: Colors.transparent,
+                          indicatorColor: const Color(0xFF8B5CF6),
+                          labelColor: const Color(0xFF8B5CF6),
+                          unselectedLabelColor: const Color(0xFF6B7280),
+                          labelStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
+                          onTap: controller.onTabChanged,
+                          tabs: const [
+                            Tab(text: 'Transcript'),
+                            Tab(text: 'Summary'),
+                          ],
                         ),
-                        // Summary Tab
-                        Obx(() {
-                          if (controller.isSummarizing.value ||
-                              controller.isTranslating.value) {
-                            return const _AISummarizingView();
-                          }
-                          if (controller.summary.value.isEmpty) {
-                            return const Center(
-                              child: CustomText(
-                                'Switch to this tab to generate summary',
-                                style: TextStyle(color: Color(0xFF6B7280)),
-                              ),
-                            );
-                          }
-                          return SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                const _KeyInsightsCard(),
-                                const SizedBox(height: 16),
-                                Obx(
-                                  () => _SummaryContentCard(
-                                    text: controller.summary.value,
-                                    isEditing: controller.isEditing.value,
-                                    editController:
-                                        controller.summaryEditController,
+                        const SizedBox(height: 16),
+                      ],
+                      Expanded(
+                        child: TabBarView(
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            if (fromHistory)
+                              SelectionArea(
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      const _SummaryHeaderCard(),
+                                      const SizedBox(height: 16),
+                                      _TranscriptCard(text: originalText),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                             Obx(() {
+                              if (controller.isSummarizing.value ||
+                                  controller.isTranslating.value) {
+                                return const _AISummarizingView();
+                              }
+                              if (controller.summary.value.isEmpty) {
+                                return const Center(
+                                  child: CustomText(
+                                    'Switch to this tab to generate summary',
+                                    style: TextStyle(color: Color(0xFF6B7280)),
+                                  ),
+                                );
+                              }
+                              return SelectionArea(
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      const _KeyInsightsCard(),
+                                      const SizedBox(height: 16),
+                                      Obx(
+                                        () => _SummaryContentCard(
+                                          text: controller.summary.value,
+                                          isEditing: controller.isEditing.value,
+                                          editController:
+                                              controller.summaryEditController,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Obx(() {
+                        final int summaryTabIndex = fromHistory ? 1 : 0;
+                        if (controller.isShowingTranslated.value &&
+                            controller.selectedTab.value == summaryTabIndex) {
+                          return _TranslateStatusButton(
+                            label: 'Show Original',
+                            onPressed: controller.toggleLanguage,
+                            icon: Icons.language_rounded,
                           );
-                        }),
-                      ],
-                    ),
+                        }
+                        if (!controller.isShowingTranslated.value &&
+                            controller.translatedSummary.value.isNotEmpty &&
+                            controller.selectedTab.value == summaryTabIndex) {
+                          return _TranslateStatusButton(
+                            label: 'Show Translated (${controller.lastTranslatedLanguage.value})',
+                            onPressed: controller.toggleLanguage,
+                            icon: Icons.translate_rounded,
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      }),
+                      _ChatButton(controller: controller),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  _ChatButton(controller: controller),
-                ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ));
+    );
+  }
+}
+
+class _TranslateStatusButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+  final IconData icon;
+
+  const _TranslateStatusButton({
+    required this.label,
+    required this.onPressed,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF8B5CF6), Color(0xFFF973D1)],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -273,7 +353,9 @@ class _ChatButton extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           GestureDetector(
-            onTap: () => controller.goToChat(),
+            onTap: () => controller.summary.value.isEmpty ?
+                Get.snackbar("PLease Wait", "Summary is being generated")
+                :controller.goToChat(),
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: const BoxDecoration(
@@ -300,8 +382,7 @@ enum _ResultMenuAction {
   editSummary,
   listenSummary,
   exportPdf,
-  deleteRecord,
-}
+ }
 
 class _ResultMenuButton extends StatelessWidget {
   @override
@@ -718,17 +799,27 @@ class _KeyInsightsCardState extends State<_KeyInsightsCard> {
           ),
           if (_isExpanded) ...[
             const SizedBox(height: 12),
-            const _BulletText(
-              'The team agreed to prioritize the mobile-first redesign for the upcoming quarter.',
-            ),
-            const SizedBox(height: 8),
-            const _BulletText(
-              'Focus on improving user retention through onboarding and in-app guidance.',
-            ),
-            const SizedBox(height: 8),
-            const _BulletText(
-              'Key action items were assigned to product, design, and marketing teams.',
-            ),
+            Obx(() {
+              if (Get.find<TextResultController>().keyInsights.isEmpty) {
+                return const CustomText(
+                  'Insights are being generated or not available for this record.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF9CA3AF),
+                  ),
+                );
+              }
+              return Column(
+                children: Get.find<TextResultController>()
+                    .keyInsights
+                    .map((insight) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _BulletText(insight),
+                        ))
+                    .toList(),
+              );
+            }),
           ],
         ],
       ),
@@ -899,7 +990,7 @@ class _AISummarizingViewState extends State<_AISummarizingView>
             const SizedBox(height: 40),
             _ShimmerBox(
               controller: _shimmerController,
-              height: 140,
+              height: MediaQuery.of(context).size.height * 0.4,
               borderRadius: 16,
             ),
 

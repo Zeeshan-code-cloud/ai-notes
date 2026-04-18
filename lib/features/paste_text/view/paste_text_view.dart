@@ -4,9 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../utils/export.dart';
 import '../../../widgets/export.dart';
-import '../../history/models/meeting_history_model.dart';
 import '../controller/paste_text_controller.dart';
-import '../../text_result/export.dart' hide SizedBox, CustomText;
 
 class PasteTextView extends GetView<PasteTextController> {
   const PasteTextView({super.key});
@@ -57,15 +55,7 @@ class PasteTextView extends GetView<PasteTextController> {
                     label: 'Summarize',
                     borderRadius: 15,
                     onPressed: controller.canSummarize
-                        ? () {
-                            Get.to(
-                              () => TextResultView(
-                                originalText: controller.text.value,
-                                type: MeetingType.generated,
-                              ),
-                              binding: TextResultBinding(),
-                            );
-                          }
+                        ? controller.summarizeText
                         : null,
                   ),
                 ),

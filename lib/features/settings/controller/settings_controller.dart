@@ -21,8 +21,8 @@ class SettingsController extends BaseController {
   Future<void> rateUs() async {
     final String appId =
         Platform.isAndroid
-            ? 'com.ai.meeting.notes.app' // Replace with real package name
-            : '123456789'; // Replace with real iOS app ID
+            ? 'com.ai.meeting.notes.app'
+            : '6760099773';
     final Uri url = Uri.parse(
       Platform.isAndroid
           ? "market://details?id=$appId"
@@ -31,8 +31,7 @@ class SettingsController extends BaseController {
 
     try {
       if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-        // Fallback to browser if store app not found
-        final Uri webUrl = Uri.parse(
+         final Uri webUrl = Uri.parse(
           Platform.isAndroid
               ? "https://play.google.com/store/apps/details?id=$appId"
               : "https://apps.apple.com/app/id$appId",
@@ -45,13 +44,13 @@ class SettingsController extends BaseController {
   }
 
   Future<void> shareApp() async {
-    const String shareText =
-        'Check out AI Meeting Notes! It helps me summarize all my meetings perfectly. Download it here: https://yourapp.link';
-    try {
-      await Share.share(shareText);
-    } catch (e) {
-      Get.snackbar('Error', 'Could not share: $e');
-    }
+    final appLink = Platform.isAndroid
+        ? 'https://play.google.com/store/apps/details?id=com.solinovation.aihumanizer.app'
+        : 'https://apps.apple.com/app/id6760099773';
+
+    await Share.share(
+      '🚀 Try this amazing AI Photo Generator app!\n$appLink',
+    );
   }
 
   Future<void> moreApps() async {

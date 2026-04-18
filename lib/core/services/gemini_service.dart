@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ai_meeting_notes/core/services/remote_config.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 abstract class GeminiService {
   Future<String> summarize(String text);
+  Future<Map<String, dynamic>> summarizeWithInsights(String text);
   Future<String> chat(String prompt, String context);
   Future<String> translate(String text, String targetLanguage);
   Future<String> transcribeAudio(String filePath);
@@ -24,6 +26,7 @@ class GeminiServiceImpl implements GeminiService {
     }
     return key;
   }
+  // final apiKey = RemoteConfigService.geminiApiKey;
 
   Uri get _uri => Uri.parse('$_baseUrl?key=$_apiKey');
 
@@ -50,6 +53,45 @@ $text
 """;
 
     return _generateContent(prompt, temperature: 0.3);
+  }
+
+  @override
+  Future<Map<String, dynamic>> summarizeWithInsights(String text) async {
+    final prompt = """
+You are an AI Meeting Assistant.
+
+Summarize the following meeting transcript AND provide exactly 3 key insights.
+Respond ONLY in JSON format with two keys:
+1. "summary": A professional and detailed summary of the meeting.
+2. "insights": An array of exactly 3 concise key insights strings.
+
+Transcript:
+$text
+""";
+
+    final response = await _generateContent(prompt, temperature: 0.3);
+
+    // Clean potential markdown code blocks
+    final cleanJson =
+        response.replaceAll('```json', '').replaceAll('```', '').trim();
+
+    try {
+      final decoded = jsonDecode(cleanJson);
+      return {
+        "summary": decoded['summary']?.toString() ?? response,
+        "insights": List<String>.from(decoded['insights'] ?? []),
+      };
+    } catch (e) {
+      print('Failed to parse JSON response: $e');
+      return {
+        "summary": response,
+        "insights": [
+          "Key Action Items identified.",
+          "Meeting goals reviewed.",
+          "Next steps defined."
+        ]
+      };
+    }
   }
 
   // =========================

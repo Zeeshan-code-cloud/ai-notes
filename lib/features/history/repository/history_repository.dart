@@ -34,29 +34,11 @@ class HistoryRepositoryImpl implements HistoryRepository {
     final prefs = await SharedPreferences.getInstance();
     final List<MeetingHistoryModel> currentList = await getAllHistory();
     
-    final bool premium = await isPremium();
-    
-    // Check if free user is trying to save more than 1 item
-    if (!premium && currentList.length >= 1) {
-      // If the item already exists, we can update it, but not add new ones
-      final index = currentList.indexWhere((item) => item.id == history.id);
-      if (index == -1) {
-        // Here we could throw an exception or just ignore the save.
-        // For now, let's keep the most recent one by replacing the old one if it's a new entry?
-        // Or strictly block it. User said "saving 1 for free", usually means total capacity.
-        // Let's replace the existing one to keep only 1 most recent for free users.
-        currentList.clear();
-        currentList.add(history);
-      } else {
-        currentList[index] = history;
-      }
+    final index = currentList.indexWhere((item) => item.id == history.id);
+    if (index != -1) {
+      currentList[index] = history;
     } else {
-      final index = currentList.indexWhere((item) => item.id == history.id);
-      if (index != -1) {
-        currentList[index] = history;
-      } else {
-        currentList.add(history);
-      }
+      currentList.add(history);
     }
     
     final List<String> historyJsonList = currentList.map((item) => item.toJson()).toList();

@@ -3,7 +3,7 @@ import 'storage_services/storage_keys.dart';
 
 class UsageService {
   static const String _premiumKey = 'is_premium_user';
-  static const int _maxFreeUsage = 2;
+  static const int _maxFreeUsage = 200;
 
   Future<bool> isPremium() async {
     final prefs = await SharedPreferences.getInstance();
